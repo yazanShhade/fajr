@@ -68,6 +68,22 @@ li[hidden]{display:none}
 .dots span.on{background:var(--gold)}
 .pnum{color:var(--mute);font-weight:700;width:100%;text-align:center;font-size:14px}
 .searching .pager{display:none}
+.page li{cursor:pointer;border-radius:10px;transition:background .15s}
+.page li:hover,.page li:focus-visible{background:rgba(246,220,138,.08);outline:none}
+.modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,10,24,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal.open{display:flex}
+.card{position:relative;width:min(440px,100%);max-height:85vh;overflow:auto;padding:22px 20px 18px;border-radius:20px;border:1.5px solid var(--gold);
+ background:linear-gradient(180deg,#14234a,#0c1730);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.card h4{margin:0 0 4px;font-size:26px;font-weight:900;text-align:center}
+.card .sum{text-align:center;color:var(--mute);margin:0 0 14px;font-weight:700}
+.card .sum b{color:#8ee6a4;font-size:20px}
+.card ol{list-style:none;margin:0;padding:0}
+.card ol li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:6px;cursor:default}
+.card .dn{font-weight:800;color:var(--gold2)}
+.card .dd{color:var(--ink);font-weight:500}
+.card .tm{direction:ltr;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}
+.card .none{text-align:center;color:var(--mute)}
+.card .x{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(217,169,58,.5);background:none;color:var(--gold2);font-size:20px;cursor:pointer}
 .empty{display:none;text-align:center;color:var(--mute);padding:20px}
 @media (max-width:760px){li{grid-template-columns:1.15em 1fr auto;column-gap:3px;row-gap:3px;padding:4px 0 6px}.name{grid-column:2/4;font-size:clamp(10.5px,2.95vw,15px);line-height:1.25;letter-spacing:-.2px}.id{font-size:clamp(9px,2.6vw,12px)}.bar{grid-column:2;grid-row:2;margin-top:0}.cnt{grid-column:3;grid-row:2;font-size:clamp(9px,2.4vw,11px);padding-inline-start:4px}}
 @media (max-width:600px){.frame{margin:4px;padding:22px 4px 26px;min-height:calc(100vh - 8px)}.panel{border-radius:16px;padding-inline:6px}ul.page{column-gap:8px}}
@@ -91,53 +107,53 @@ li[hidden]{display:none}
   <h3 class="gold">أبطال التحدي ومعدل الإنجاز (2/40)</h3>
   <input class="search" id="q" type="search" placeholder="ابحث عن اسم…" aria-label="بحث">
   <div id="list">
-<ul class="page"><li data-n="مجد مروات"><span class="id">1</span><span class="name">مجد مروات</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="محمد سامر شهوان"><span class="id">2</span><span class="name">محمد سامر شهوان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="صالح محمد سرحان"><span class="id">3</span><span class="name">صالح محمد سرحان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ادم سرحان"><span class="id">4</span><span class="name">آدم سرحان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="محمد مصلح خطيب"><span class="id">5</span><span class="name">محمد مصلح خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="مجد يوسف عثمان"><span class="id">6</span><span class="name">مجد يوسف عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="انس يوسف عثمان"><span class="id">7</span><span class="name">أنس يوسف عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="حمزه يوسف عثمان"><span class="id">8</span><span class="name">حمزة يوسف عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="قصي يوسف عثمان"><span class="id">9</span><span class="name">قصي يوسف عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="كامل عبد الحليم"><span class="id">10</span><span class="name">كامل عبد الحليم</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عمر طارق بشيري"><span class="id">11</span><span class="name">عمر طارق بشيري</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عدنان عثمان"><span class="id">12</span><span class="name">عدنان عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="جود عثمان"><span class="id">13</span><span class="name">جود عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="احمد غميض"><span class="id">14</span><span class="name">أحمد غميض</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="اياس سرحان"><span class="id">15</span><span class="name">إياس سرحان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عدنان رامي صالح"><span class="id">16</span><span class="name">عدنان رامي صالح</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ادم موعد"><span class="id">17</span><span class="name">آدم موعد</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ادم خليليه"><span class="id">18</span><span class="name">آدم خليليّة</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="احمد رشاد عباس"><span class="id">19</span><span class="name">احمد رشاد عباس</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عمر محمد مطران"><span class="id">20</span><span class="name">عمر محمد مطران</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عبد الحي محمد مطران"><span class="id">21</span><span class="name">عبد الحي محمد مطران</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="احمد خالد خطيب"><span class="id">22</span><span class="name">أحمد خالد خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="خطاب خالد خطيب"><span class="id">23</span><span class="name">خطاب خالد خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="عاطف عثمان"><span class="id">24</span><span class="name">عاطف عثمان</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="سراج زعبي"><span class="id">25</span><span class="name">سراج زعبي</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="هود مروات"><span class="id">26</span><span class="name">هود مروات</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="محمد مروات"><span class="id">27</span><span class="name">محمد مروات</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="كايد زعبي"><span class="id">28</span><span class="name">كايد زعبي</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="رايق امجد خطيب"><span class="id">29</span><span class="name">رايق أمجد خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ورد خطيب"><span class="id">30</span><span class="name">ورد خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ادم خطيب"><span class="id">31</span><span class="name">آدم خطيب</span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
-<li data-n="ادهم خليليه"><span class="id">32</span><span class="name">أدهم خليلية</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="جود مروات"><span class="id">33</span><span class="name">جود مروات</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="براء عثمان"><span class="id">34</span><span class="name">براء عثمان</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="حسن ابراهيم"><span class="id">35</span><span class="name">حسن إبراهيم</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="عادل سهيل نجم"><span class="id">36</span><span class="name">عادل سهيل نجم</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="ريان سرحان"><span class="id">37</span><span class="name">ريان سرحان</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="ادم ابراهيم"><span class="id">38</span><span class="name">آدم إبراهيم</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="كنان بدره"><span class="id">39</span><span class="name">كنان بدرة</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="عبد الحي ابراهيم"><span class="id">40</span><span class="name">عبد الحي إبراهيم</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="نعمه سرحان"><span class="id">41</span><span class="name">نعمة سرحان</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="بهاء علي ابو راس"><span class="id">42</span><span class="name">بهاء علي أبو راس</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="احمد ابو ادريس"><span class="id">43</span><span class="name">أحمد أبو إدريس</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="عبيده خليليه"><span class="id">44</span><span class="name">عبيدة خليلية</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="اسعد صبحي خطيب"><span class="id">45</span><span class="name">أسعد صبحي خطيب</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="الياس زبن"><span class="id">46</span><span class="name">الياس زبن</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
-<li data-n="فريد مروات"><span class="id">47</span><span class="name">فريد مروات</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li></ul>
+<ul class="page"><li data-id="1" data-n="مجد مروات" tabindex="0"><span class="id">1</span><span class="name">مجد مروات<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="2" data-n="محمد سامر شهوان" tabindex="0"><span class="id">2</span><span class="name">محمد سامر شهوان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="3" data-n="صالح محمد سرحان" tabindex="0"><span class="id">3</span><span class="name">صالح محمد سرحان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="4" data-n="ادم سرحان" tabindex="0"><span class="id">4</span><span class="name">آدم سرحان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="5" data-n="محمد مصلح خطيب" tabindex="0"><span class="id">5</span><span class="name">محمد مصلح خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="6" data-n="مجد يوسف عثمان" tabindex="0"><span class="id">6</span><span class="name">مجد يوسف عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="7" data-n="انس يوسف عثمان" tabindex="0"><span class="id">7</span><span class="name">أنس يوسف عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="8" data-n="حمزه يوسف عثمان" tabindex="0"><span class="id">8</span><span class="name">حمزة يوسف عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="9" data-n="قصي يوسف عثمان" tabindex="0"><span class="id">9</span><span class="name">قصي يوسف عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="10" data-n="كامل عبد الحليم" tabindex="0"><span class="id">10</span><span class="name">كامل عبد الحليم<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="11" data-n="عمر طارق بشيري" tabindex="0"><span class="id">11</span><span class="name">عمر طارق بشيري<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="12" data-n="عدنان عثمان" tabindex="0"><span class="id">12</span><span class="name">عدنان عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="13" data-n="جود عثمان" tabindex="0"><span class="id">13</span><span class="name">جود عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="14" data-n="احمد غميض" tabindex="0"><span class="id">14</span><span class="name">أحمد غميض<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="15" data-n="اياس سرحان" tabindex="0"><span class="id">15</span><span class="name">إياس سرحان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="16" data-n="عدنان رامي صالح" tabindex="0"><span class="id">16</span><span class="name">عدنان رامي صالح<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="17" data-n="ادم موعد" tabindex="0"><span class="id">17</span><span class="name">آدم موعد<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="18" data-n="ادم خليليه" tabindex="0"><span class="id">18</span><span class="name">آدم خليليّة<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="19" data-n="احمد رشاد عباس" tabindex="0"><span class="id">19</span><span class="name">احمد رشاد عباس<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="20" data-n="عمر محمد مطران" tabindex="0"><span class="id">20</span><span class="name">عمر محمد مطران<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="21" data-n="عبد الحي محمد مطران" tabindex="0"><span class="id">21</span><span class="name">عبد الحي محمد مطران<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="22" data-n="احمد خالد خطيب" tabindex="0"><span class="id">22</span><span class="name">أحمد خالد خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="23" data-n="خطاب خالد خطيب" tabindex="0"><span class="id">23</span><span class="name">خطاب خالد خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="24" data-n="عاطف عثمان" tabindex="0"><span class="id">24</span><span class="name">عاطف عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="25" data-n="سراج زعبي" tabindex="0"><span class="id">25</span><span class="name">سراج زعبي<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="26" data-n="هود مروات" tabindex="0"><span class="id">26</span><span class="name">هود مروات<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="27" data-n="محمد مروات" tabindex="0"><span class="id">27</span><span class="name">محمد مروات<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="28" data-n="كايد زعبي" tabindex="0"><span class="id">28</span><span class="name">كايد زعبي<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="29" data-n="رايق امجد خطيب" tabindex="0"><span class="id">29</span><span class="name">رايق أمجد خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="30" data-n="ورد خطيب" tabindex="0"><span class="id">30</span><span class="name">ورد خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="31" data-n="ادم خطيب" tabindex="0"><span class="id">31</span><span class="name">آدم خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
+<li data-id="32" data-n="ادهم خليليه" tabindex="0"><span class="id">32</span><span class="name">أدهم خليلية</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="33" data-n="جود مروات" tabindex="0"><span class="id">33</span><span class="name">جود مروات</span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="34" data-n="براء عثمان" tabindex="0"><span class="id">34</span><span class="name">براء عثمان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="35" data-n="حسن ابراهيم" tabindex="0"><span class="id">35</span><span class="name">حسن إبراهيم<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="36" data-n="عادل سهيل نجم" tabindex="0"><span class="id">36</span><span class="name">عادل سهيل نجم<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="37" data-n="ريان سرحان" tabindex="0"><span class="id">37</span><span class="name">ريان سرحان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="38" data-n="ادم ابراهيم" tabindex="0"><span class="id">38</span><span class="name">آدم إبراهيم<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="39" data-n="كنان بدره" tabindex="0"><span class="id">39</span><span class="name">كنان بدرة<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="40" data-n="عبد الحي ابراهيم" tabindex="0"><span class="id">40</span><span class="name">عبد الحي إبراهيم<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="41" data-n="نعمه سرحان" tabindex="0"><span class="id">41</span><span class="name">نعمة سرحان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="42" data-n="بهاء علي ابو راس" tabindex="0"><span class="id">42</span><span class="name">بهاء علي أبو راس<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="43" data-n="احمد ابو ادريس" tabindex="0"><span class="id">43</span><span class="name">أحمد أبو إدريس<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="44" data-n="عبيده خليليه" tabindex="0"><span class="id">44</span><span class="name">عبيدة خليلية<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="45" data-n="اسعد صبحي خطيب" tabindex="0"><span class="id">45</span><span class="name">أسعد صبحي خطيب<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="46" data-n="الياس زبن" tabindex="0"><span class="id">46</span><span class="name">الياس زبن<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li>
+<li data-id="47" data-n="فريد مروات" tabindex="0"><span class="id">47</span><span class="name">فريد مروات<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">1/40</span><span class="bar"><i style="width:2.50%"></i></span></li></ul>
   </div>
   <nav class="pager" id="pager">
    <button id="prev" type="button">‹ السابق</button>
@@ -152,7 +168,39 @@ li[hidden]{display:none}
   <p class="dua">نسأل الله أن يجعلنا وإياكم من أهل الفجر والثبات عليه</p>
  </footer>
 </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="card">
+  <button class="x" id="mx" type="button" aria-label="إغلاق">×</button>
+  <h4 class="gold" id="mname"></h4>
+  <p class="sum" id="msum"></p>
+  <ol id="mlist"></ol>
+ </div>
+</div>
 <script>
+const V={"1":[[1,"2026-11-28","04:58"],[2,"2026-11-29","05:07"]],"2":[[1,"2026-11-28","04:59"],[2,"2026-11-29","05:26"]],"3":[[1,"2026-11-28","04:59"],[2,"2026-11-29","05:25"]],"4":[[1,"2026-11-28","05:00"],[2,"2026-11-29","05:24"]],"5":[[1,"2026-11-28","05:01"],[2,"2026-11-29","05:08"]],"6":[[1,"2026-11-28","05:08"],[2,"2026-11-29","05:11"]],"7":[[1,"2026-11-28","05:09"],[2,"2026-11-29","05:26"]],"8":[[1,"2026-11-28","05:10"],[2,"2026-11-29","05:25"]],"9":[[1,"2026-11-28","05:10"],[2,"2026-11-29","05:26"]],"10":[[1,"2026-11-28","05:30"],[2,"2026-11-29","05:28"]],"11":[[1,"2026-11-28","05:31"],[2,"2026-11-29","05:09"]],"12":[[1,"2026-11-28","05:31"],[2,"2026-11-29","05:11"]],"13":[[1,"2026-11-28","05:32"],[2,"2026-11-29","05:23"]],"14":[[1,"2026-11-28","05:40"],[2,"2026-11-29","05:27"]],"15":[[1,"2026-11-28","09:26"],[2,"2026-11-29","05:11"]],"16":[[1,"2026-11-28","12:53"],[2,"2026-11-29","04:39"]],"17":[[1,"2026-11-28","12:56"],[2,"2026-11-29","05:29"]],"18":[[1,"2026-11-28","14:10"],[2,"2026-11-29","05:10"]],"19":[[1,"2026-11-28","14:11"],[2,"2026-11-29","05:10"]],"20":[[1,"2026-11-28","14:40"],[2,"2026-11-29","05:26"]],"21":[[1,"2026-11-28","14:41"],[2,"2026-11-29","05:35"]],"22":[[1,"2026-11-28","14:43"],[2,"2026-11-29","05:06"]],"23":[[1,"2026-11-28","14:44"],[2,"2026-11-29","05:08"]],"24":[[1,"2026-11-28","15:13"],[2,"2026-11-29","05:10"]],"25":[[1,"2026-11-28","17:00"],[2,"2026-11-29","05:04"]],"26":[[1,"2026-11-28","17:03"],[2,"2026-11-29","05:10"]],"27":[[1,"2026-11-28","17:03"],[2,"2026-11-29","05:10"]],"28":[[1,"2026-11-28","18:06"],[2,"2026-11-29","05:03"]],"29":[[1,"2026-11-28",""],[2,"2026-11-29","05:10"]],"30":[[1,"2026-11-28",""],[2,"2026-11-29","05:26"]],"31":[[1,"2026-11-28",""],[2,"2026-11-29","05:28"]],"32":[[1,"2026-11-28","04:59"]],"33":[[1,"2026-11-28","17:02"]],"34":[[2,"2026-11-29","05:04"]],"35":[[2,"2026-11-29","05:09"]],"36":[[2,"2026-11-29","05:10"]],"37":[[2,"2026-11-29","05:10"]],"38":[[2,"2026-11-29","05:10"]],"39":[[2,"2026-11-29","05:10"]],"40":[[2,"2026-11-29","05:11"]],"41":[[2,"2026-11-29","05:23"]],"42":[[2,"2026-11-29","05:25"]],"43":[[2,"2026-11-29","05:10"]],"44":[[2,"2026-11-29","05:10"]],"45":[[2,"2026-11-29","05:27"]],"46":[[2,"2026-11-29","05:28"]],"47":[[2,"2026-11-29","05:29"]]},ORD=["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون", "الحادي والثلاثون", "الثاني والثلاثون", "الثالث والثلاثون", "الرابع والثلاثون", "الخامس والثلاثون", "السادس والثلاثون", "السابع والثلاثون", "الثامن والثلاثون", "التاسع والثلاثون", "الأربعون"],WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const modal=document.getElementById('modal');
+function openP(li){
+ const v=V[li.dataset.id]||[];
+ document.getElementById('mname').textContent=li.querySelector('.name').firstChild.textContent;
+ document.getElementById('msum').innerHTML='حضر <b>'+v.length+'</b> من 40 يوماً';
+ const ol=document.getElementById('mlist');ol.innerHTML='';
+ if(!v.length)ol.innerHTML='<li class="none">لا يوجد تسجيل بعد</li>';
+ for(const [k,ds,tm] of v){
+  const [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d);
+  const row=document.createElement('li');
+  row.innerHTML='<span class="dn">اليوم '+ORD[k]+'</span><span class="dd">'+WD[dt.getDay()]+' '+d+'.'+m+'.'+y+'</span><span class="tm">'+(tm||'')+'</span>';
+  ol.appendChild(row);
+ }
+ modal.classList.add('open');
+}
+document.querySelectorAll('.page li').forEach(li=>{
+ li.addEventListener('click',()=>openP(li));
+ li.addEventListener('keydown',e=>{if(e.key==='Enter')openP(li)});
+});
+const closeP=()=>modal.classList.remove('open');
+document.getElementById('mx').onclick=closeP;
+modal.addEventListener('click',e=>{if(e.target===modal)closeP()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 const n=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
 const pages=[...document.querySelectorAll('.page')],items=[...document.querySelectorAll('.page li')];
 const panel=document.querySelector('.panel'),dots=document.getElementById('dots');

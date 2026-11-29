@@ -1,0 +1,28 @@
+name: Daily attendance update
+
+on:
+  schedule:
+    - cron: "0 5 * * *"     # 07:00 Israel (winter, UTC+2)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recount from Google Sheet
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: python attendance.py sync | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit if changed
+        run: |
+          git config user.name "fajr-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data.json
+          git diff --cached --quiet || { git commit -m "Daily update $(TZ=Asia/Jerusalem date +%F)"; git push; }
