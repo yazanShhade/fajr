@@ -252,6 +252,8 @@ def cmd_build():
         logo=data_uri(HERE / "logo-small.webp", "image/webp"),
         dayword=ordinal(day),
         visits=json.dumps(visits, separators=(",", ":")),
+        daydata=json.dumps([[k, h["date"], sorted(([i, h.get("times", {}).get(str(i), "")] for i in h["present"]), key=lambda x: (x[1] or "99", x[0]))]
+                            for k, h in enumerate(d["history"], d.get("days_before_history", 0) + 1)], separators=(",", ":")),
         ords=json.dumps([ordinal(k) for k in range(total + 1)], ensure_ascii=False),
         rows="\n".join('<ul class="page">' + "\n".join(rows[i:i + PER_PAGE]) + '</ul>'
                         for i in range(0, len(rows), PER_PAGE)), total=total, day=day,
@@ -362,6 +364,20 @@ li[hidden]{{display:none}}
 .cols button.on{{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1c1405}}
 ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
 @media (max-width:760px){{body.c2 .name{{font-size:clamp(13px,3.9vw,17px)}}body.c2 .cnt{{font-size:clamp(11px,3vw,13px)}}body.c2 .id{{font-size:clamp(11px,3.2vw,14px)}}}}
+.panel.chartp h3{{margin-bottom:4px}}
+.chartp .hint{{text-align:center;color:var(--mute);font-size:14px;margin:0 0 10px}}
+.chart{{display:flex;align-items:flex-end;gap:clamp(1px,.5vw,5px);height:clamp(150px,26vw,230px);padding:18px 2px 0;border-bottom:1px solid rgba(217,169,58,.55)}}
+.chart .col{{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;position:relative}}
+.chart .col[disabled]{{cursor:default}}
+.chart .col i{{display:block;width:100%;min-height:3px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#8ee6a4,#4cc46e 50%,#1f8a43);box-shadow:0 0 8px rgba(76,196,110,.4)}}
+.chart .col.last i{{background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--gold3));box-shadow:0 0 10px rgba(217,169,58,.55)}}
+.chart .col[disabled] i{{background:rgba(255,255,255,.10);box-shadow:none}}
+.chart .col .v{{font-size:clamp(8px,1.5vw,14px);font-weight:800;color:var(--ink);margin-bottom:2px;direction:ltr;white-space:nowrap}}
+.chart .col:not([disabled]):hover i,.chart .col:focus-visible i{{filter:brightness(1.2)}}
+.xaxis{{display:flex;gap:clamp(1px,.5vw,5px);padding:3px 2px 0}}
+.xaxis span{{flex:1 1 0;min-width:0;text-align:center;font-size:clamp(8px,1.4vw,12px);color:var(--mute);font-weight:700;direction:ltr}}
+.chartp .ylab{{text-align:center;color:var(--mute);font-size:13px;margin-top:6px}}
+.card .dn.nm{{cursor:pointer}}
 </style>
 </head>
 <body>
@@ -393,6 +409,13 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
   </nav>
   <p class="empty" id="empty">لا يوجد اسم مطابق</p>
  </section>
+ <section class="panel chartp">
+  <h3 class="gold">عدد المشاركين في كل يوم</h3>
+  <p class="hint">اضغط على أي يوم لعرض أسماء الحاضرين</p>
+  <div class="chart" id="chart"></div>
+  <div class="xaxis" id="xaxis"></div>
+  <p class="ylab">أيام التحدي (1 – {total})</p>
+ </section>
  <footer class="wishes">
   <p class="wish">بالتوفيق لجميع المشاركين 🌅</p>
   <p class="dua">نسأل الله أن يجعلنا وإياكم من أهل الفجر والثبات عليه</p>
@@ -416,6 +439,36 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
 }})();
 const V={visits},ORD={ords},WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const modal=document.getElementById('modal');
+const D={daydata},NM={{}};
+document.querySelectorAll('.page li').forEach(li=>NM[li.dataset.id]=li.querySelector('.name').firstChild.textContent);
+function fmt(ds){{const [y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d);return WD[dt.getDay()]+' '+d+'.'+m+'.'+y}}
+function openD(e){{
+ const [k,ds,ps]=e;
+ document.getElementById('mname').textContent='اليوم '+ORD[k];
+ document.getElementById('msum').innerHTML=fmt(ds)+' — حضر <b>'+ps.length+'</b> مشاركاً';
+ const ol=document.getElementById('mlist');ol.innerHTML='';
+ ps.forEach(([id,tm],j)=>{{
+  const row=document.createElement('li');
+  row.innerHTML='<span class="dn nm">'+(j+1)+'. '+(NM[id]||id)+'</span><span class="tm">'+(tm||'')+'</span>';
+  row.firstChild.onclick=()=>{{const li=document.querySelector('.page li[data-id="'+id+'"]');if(li)openP(li)}};
+  ol.appendChild(row);
+ }});
+ modal.classList.add('open');
+}}
+(function(){{
+ const ch=document.getElementById('chart'),xa=document.getElementById('xaxis'),T={total};
+ const by={{}};D.forEach(e=>by[e[0]]=e);
+ const mx=Math.max(1,...D.map(e=>e[2].length)),lastK=D.length?D[D.length-1][0]:0;
+ for(let k=1;k<=T;k++){{
+  const e=by[k],b=document.createElement('button');b.type='button';b.className='col'+(k===lastK?' last':'');
+  if(e){{const c=e[2].length;b.innerHTML='<span class="v">'+c+'</span><i style="height:'+(c/mx*88).toFixed(1)+'%"></i>';
+   b.title='اليوم '+ORD[k]+': '+c;b.setAttribute('aria-label',b.title);b.onclick=()=>openD(e);}}
+  else{{b.disabled=true;b.innerHTML='<i></i>';}}
+  ch.appendChild(b);
+  const x=document.createElement('span');x.textContent=(k===1||k%5===0||k===lastK)?k:'';xa.appendChild(x);
+ }}
+}})();
+
 function openP(li){{
  const v=V[li.dataset.id]||[];
  document.getElementById('mname').textContent=li.querySelector('.name').firstChild.textContent;
