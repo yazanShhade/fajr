@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>رجال الفجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0d1830;--gold:#d9a93a;--gold2:#f6dc8a;--gold3:#a87818;--ink:#f4f1e8;--mute:#b9c1d6;--track:rgba(255,255,255,.12)}
+:root{color-scheme:dark;--navy:#0d1830;--gold:#d9a93a;--gold2:#f6dc8a;--gold3:#a87818;--ink:#f4f1e8;--mute:#b9c1d6;--track:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{color:var(--ink);font-family:Tajawal,system-ui,sans-serif;line-height:1.4;background:var(--navy);min-height:100vh}
@@ -50,11 +52,11 @@ h2{font-size:clamp(22px,5vw,42px);font-weight:800;margin:0;line-height:1.3}
  border:1px solid rgba(217,169,58,.45);background:rgba(255,255,255,.06);color:var(--ink)}
 .search::placeholder{color:var(--mute)}
 .search:focus{outline:2px solid var(--gold);outline-offset:1px}
-ul.page{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px,2.6vw,36px);column-rule:1px solid rgba(217,169,58,.3)}
+ul.page{list-style:none;margin:0;padding:0;column-gap:clamp(8px,2.6vw,36px);column-rule:1px solid rgba(217,169,58,.3)}
 li{break-inside:avoid;display:grid;grid-template-columns:1.6em 1fr auto;column-gap:clamp(3px,.8vw,8px);align-items:center;padding:5px 2px 7px}
 li[hidden]{display:none}
 .id{font-weight:800;font-size:clamp(10px,1.7vw,18px);color:var(--ink);font-variant-numeric:tabular-nums;text-align:center}
-.name{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 60%,#c48a1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.7));font-weight:800;font-size:clamp(11px,1.9vw,20px);overflow-wrap:anywhere}
+.name{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 70%,#e3b347 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.7));font-weight:800;font-size:clamp(11px,1.9vw,20px);overflow-wrap:anywhere}
 .today{color:var(--gold2);font-size:.65em;margin-inline-start:4px;vertical-align:.25em}
 .cnt{direction:ltr;font-weight:800;font-size:clamp(9px,1.6vw,17px);color:var(--mute);font-variant-numeric:tabular-nums}
 .bar{grid-column:2/4;height:clamp(6px,1vw,9px);margin-top:4px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:var(--track);overflow:hidden;display:flex;justify-content:flex-end}
@@ -85,8 +87,13 @@ li[hidden]{display:none}
 .card .none{text-align:center;color:var(--mute)}
 .card .x{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(217,169,58,.5);background:none;color:var(--gold2);font-size:20px;cursor:pointer}
 .empty{display:none;text-align:center;color:var(--mute);padding:20px}
-@media (max-width:760px){li{grid-template-columns:1.15em 1fr auto;column-gap:3px;row-gap:3px;padding:4px 0 6px}.name{grid-column:2/4;font-size:clamp(10.5px,2.95vw,15px);line-height:1.25;letter-spacing:-.2px}.id{font-size:clamp(9px,2.6vw,12px)}.bar{grid-column:2;grid-row:2;margin-top:0}.cnt{grid-column:3;grid-row:2;font-size:clamp(9px,2.4vw,11px);padding-inline-start:4px}}
+@media (max-width:760px){li{grid-template-columns:1.15em 1fr auto;column-gap:3px;row-gap:3px;padding:4px 0 6px}.name{background:none;-webkit-text-fill-color:currentColor;color:#f5d36e;filter:none;text-shadow:0 1px 2px rgba(0,0,0,.85);grid-column:2/4;font-size:clamp(10.5px,2.95vw,15px);line-height:1.25;letter-spacing:-.2px}.id{font-size:clamp(9px,2.6vw,12px)}.bar{grid-column:2;grid-row:2;margin-top:0}.cnt{grid-column:3;grid-row:2;font-size:clamp(9px,2.4vw,11px);padding-inline-start:4px}}
 @media (max-width:600px){.frame{margin:4px;padding:22px 4px 26px;min-height:calc(100vh - 8px)}.panel{border-radius:16px;padding-inline:6px}ul.page{column-gap:8px}}
+.cols{display:flex;justify-content:center;gap:6px;margin:0 auto 12px}
+.cols button{font:inherit;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px;border:1px solid rgba(217,169,58,.55);background:rgba(255,255,255,.05);color:var(--gold2);cursor:pointer}
+.cols button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1c1405}
+ul.page{column-count:3}body.c2 ul.page{column-count:2}
+@media (max-width:760px){body.c2 .name{font-size:clamp(13px,3.9vw,17px)}body.c2 .cnt{font-size:clamp(11px,3vw,13px)}body.c2 .id{font-size:clamp(11px,3.2vw,14px)}}
 </style>
 </head>
 <body>
@@ -106,6 +113,7 @@ li[hidden]{display:none}
  <section class="panel">
   <h3 class="gold">أبطال التحدي ومعدل الإنجاز (2/40)</h3>
   <input class="search" id="q" type="search" placeholder="ابحث عن اسم…" aria-label="بحث">
+  <div class="cols" role="group" aria-label="عدد الأعمدة"><button type="button" data-c="2">عمودان</button><button type="button" data-c="3">٣ أعمدة</button></div>
   <div id="list">
 <ul class="page"><li data-id="1" data-n="مجد مروات" tabindex="0"><span class="id">1</span><span class="name">مجد مروات<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
 <li data-id="2" data-n="محمد سامر شهوان" tabindex="0"><span class="id">2</span><span class="name">محمد سامر شهوان<span class="today" title="حضر اليوم">✦</span></span><span class="cnt">2/40</span><span class="bar"><i style="width:5.00%"></i></span></li>
@@ -177,6 +185,13 @@ li[hidden]{display:none}
  </div>
 </div>
 <script>
+(function(){
+ var k='fajr-cols',c=null;try{c=localStorage.getItem(k)}catch(e){}
+ if(c!=='2'&&c!=='3')c=window.innerWidth<=600?'2':'3';
+ var bs=document.querySelectorAll('.cols button');
+ function set(v,save){document.body.classList.toggle('c2',v==='2');bs.forEach(function(b){b.classList.toggle('on',b.dataset.c===v)});if(save)try{localStorage.setItem(k,v)}catch(e){}}
+ bs.forEach(function(b){b.onclick=function(){set(b.dataset.c,true)}});set(c,false);
+})();
 const V={"1":[[1,"2026-11-28","04:58"],[2,"2026-11-29","05:07"]],"2":[[1,"2026-11-28","04:59"],[2,"2026-11-29","05:26"]],"3":[[1,"2026-11-28","04:59"],[2,"2026-11-29","05:25"]],"4":[[1,"2026-11-28","05:00"],[2,"2026-11-29","05:24"]],"5":[[1,"2026-11-28","05:01"],[2,"2026-11-29","05:08"]],"6":[[1,"2026-11-28","05:08"],[2,"2026-11-29","05:11"]],"7":[[1,"2026-11-28","05:09"],[2,"2026-11-29","05:26"]],"8":[[1,"2026-11-28","05:10"],[2,"2026-11-29","05:25"]],"9":[[1,"2026-11-28","05:10"],[2,"2026-11-29","05:26"]],"10":[[1,"2026-11-28","05:30"],[2,"2026-11-29","05:28"]],"11":[[1,"2026-11-28","05:31"],[2,"2026-11-29","05:09"]],"12":[[1,"2026-11-28","05:31"],[2,"2026-11-29","05:11"]],"13":[[1,"2026-11-28","05:32"],[2,"2026-11-29","05:23"]],"14":[[1,"2026-11-28","05:40"],[2,"2026-11-29","05:27"]],"15":[[1,"2026-11-28","09:26"],[2,"2026-11-29","05:11"]],"16":[[1,"2026-11-28","12:53"],[2,"2026-11-29","04:39"]],"17":[[1,"2026-11-28","12:56"],[2,"2026-11-29","05:29"]],"18":[[1,"2026-11-28","14:10"],[2,"2026-11-29","05:10"]],"19":[[1,"2026-11-28","14:11"],[2,"2026-11-29","05:10"]],"20":[[1,"2026-11-28","14:40"],[2,"2026-11-29","05:26"]],"21":[[1,"2026-11-28","14:41"],[2,"2026-11-29","05:35"]],"22":[[1,"2026-11-28","14:43"],[2,"2026-11-29","05:06"]],"23":[[1,"2026-11-28","14:44"],[2,"2026-11-29","05:08"]],"24":[[1,"2026-11-28","15:13"],[2,"2026-11-29","05:10"]],"25":[[1,"2026-11-28","17:00"],[2,"2026-11-29","05:04"]],"26":[[1,"2026-11-28","17:03"],[2,"2026-11-29","05:10"]],"27":[[1,"2026-11-28","17:03"],[2,"2026-11-29","05:10"]],"28":[[1,"2026-11-28","18:06"],[2,"2026-11-29","05:03"]],"29":[[1,"2026-11-28",""],[2,"2026-11-29","05:10"]],"30":[[1,"2026-11-28",""],[2,"2026-11-29","05:26"]],"31":[[1,"2026-11-28",""],[2,"2026-11-29","05:28"]],"32":[[1,"2026-11-28","04:59"]],"33":[[1,"2026-11-28","17:02"]],"34":[[2,"2026-11-29","05:04"]],"35":[[2,"2026-11-29","05:09"]],"36":[[2,"2026-11-29","05:10"]],"37":[[2,"2026-11-29","05:10"]],"38":[[2,"2026-11-29","05:10"]],"39":[[2,"2026-11-29","05:10"]],"40":[[2,"2026-11-29","05:11"]],"41":[[2,"2026-11-29","05:23"]],"42":[[2,"2026-11-29","05:25"]],"43":[[2,"2026-11-29","05:10"]],"44":[[2,"2026-11-29","05:10"]],"45":[[2,"2026-11-29","05:27"]],"46":[[2,"2026-11-29","05:28"]],"47":[[2,"2026-11-29","05:29"]]},ORD=["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون", "الحادي والثلاثون", "الثاني والثلاثون", "الثالث والثلاثون", "الرابع والثلاثون", "الخامس والثلاثون", "السادس والثلاثون", "السابع والثلاثون", "الثامن والثلاثون", "التاسع والثلاثون", "الأربعون"],WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const modal=document.getElementById('modal');
 function openP(li){
