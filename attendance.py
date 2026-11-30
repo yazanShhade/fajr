@@ -139,7 +139,7 @@ def cmd_remove(*ids):
 
 
 START = datetime.date(2026, 11, 28)        # day 1 of the challenge
-ALIASES = {"احمد غمبض": "أحمد غميض"}      # sheet spelling -> known name
+ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم حمزة خطيب"}      # sheet spelling -> known name
 
 
 def today_local():
@@ -188,20 +188,53 @@ def sheet_rows(src):
 
 def matcher(members):
     exact = {norm(m["name"]): m["id"] for m in members}
-    alias = {norm(k): exact[norm(v)] for k, v in ALIASES.items()}
-
-    def match(name):
-        k = norm(name)
-        if k in exact:
-            return exact[k]
-        if k in alias:
-            return alias[k]
+    def fuzzy(k):
         st = k.split()
         hits = [i for kn, i in exact.items()
                 if (kt := kn.split())[0] == st[0] and kt[-1] == st[-1]
                 and (set(kt) <= set(st) or set(st) <= set(kt))]
         return hits[0] if len(hits) == 1 else None
+    # alias targets may since have gained a father name, so resolve them like any name
+    alias = {norm(k): exact.get(norm(v)) or fuzzy(norm(v)) for k, v in ALIASES.items()}
+
+    def match(name):
+        k = norm(name)
+        if k in exact:
+            return exact[k]
+        if alias.get(k):
+            return alias[k]
+        return fuzzy(k)
     return match
+
+
+def complete_names(members, seen):
+    """Lengthen a member's name to 'name father family' when the sheet has it (keeps our spelling)."""
+    taken = {norm(m["name"]) for m in members}
+    for m in members:
+        mine = norm(m["name"]).split()
+        own = dict(zip(mine, m["name"].split()))
+        longer, votes = {}, {}
+        for n in seen.get(m["id"], ()):
+            toks = norm(n).split()
+            if set(mine) < set(toks) and toks[0] == mine[0] and toks[-1] == mine[-1]:
+                k = " ".join(toks)
+                longer[k] = " ".join(own.get(t, w) for t, w in zip(toks, n.split()))
+                votes[k] = votes.get(k, 0) + 1
+        if not longer:
+            continue
+        rank = sorted(votes, key=lambda k: (-votes[k], len(k.split())))
+        best = rank[0]
+        clash = any(not (set(a.split()) <= set(b.split()) or set(b.split()) <= set(a.split()))
+                    for a in votes for b in votes)       # two different fathers -> two people?
+        tie = clash or len(rank) > 1 and (votes[rank[1]], len(rank[1].split())) == (votes[best], len(best.split()))
+        if tie or best in taken:
+            print(f"  name not completed (ambiguous): {m['name']} <- {sorted(longer.values())}")
+            continue
+        top = [best]
+        print(f"  name completed: #{m['id']} {m['name']} -> {longer[top[0]]}")
+        taken.discard(norm(m["name"]))
+        m["name"] = longer[top[0]]
+        taken.add(top[0])
 
 
 def cmd_sync(src=None):
@@ -209,7 +242,7 @@ def cmd_sync(src=None):
     today = today_local()
     last_day = min(START + datetime.timedelta(days=d["total"] - 1), today)
     match = matcher(d["members"])
-    days, times, unknown = {}, {}, {}
+    days, times, unknown, seen = {}, {}, {}, {}
     for date, tm, name in sheet_rows(src):
         if not (START <= date <= last_day):
             continue
@@ -217,12 +250,14 @@ def cmd_sync(src=None):
         if i is None:
             unknown.setdefault(name, set()).add(date)
         else:
+            seen.setdefault(i, []).append(name)
             days.setdefault(date, set()).add(i)
             tt = times.setdefault(date, {})
             if tm and (str(i) not in tt or tm < tt[str(i)]):
                 tt[str(i)] = tm
     for m in d["members"]:
         m["count"] = sum(m["id"] in ids for ids in days.values())
+    complete_names(d["members"], seen)
     n_days = (last_day - START).days + 1
     d["days_before_history"] = 0
     d["history"] = [{"date": (START + datetime.timedelta(days=k)).isoformat(),
