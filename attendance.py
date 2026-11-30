@@ -159,13 +159,28 @@ def sheet_rows(src):
     else:
         url = f"https://docs.google.com/spreadsheets/d/{os.environ['SHEET_ID']}/export?format=csv"
         text = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
-    for r in list(csv.reader(io.StringIO(text)))[1:]:
-        r += [""] * 8
+    rows = list(csv.reader(io.StringIO(text)))
+    head = [norm(c) for c in rows[0]] if rows else []
+
+    def col(*keys, default):
+        for i, h in enumerate(head):
+            if any(norm(k) in h for k in keys):
+                return i
+        return default
+    c_first = col("الاسم الشخصي", default=1)
+    c_father = col("اسم الاب", default=None)
+    c_fam = col("العائله", default=2)
+    c_ok = col("تاكيد", default=4)
+    for r in rows[1:]:
+        r += [""] * 12
         m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r[0].strip())
-        if not m or not r[4].strip() or any("ملغي" in c for c in r):
+        if not m or not r[c_ok].strip() or any("ملغي" in c for c in r):
             continue
         date = datetime.date(int(m[3]), int(m[2]), int(m[1]))
-        first, fam = " ".join(r[1].split()), " ".join(r[2].split())
+        first, fam = " ".join(r[c_first].split()), " ".join(r[c_fam].split())
+        father = " ".join(r[c_father].split()) if c_father is not None else ""
+        if father and not norm(first).endswith(norm(father)):
+            first = f"{first} {father}"
         full = first if not fam or norm(first).endswith(norm(fam)) else f"{first} {fam}"
         t = re.search(r"\s(\d{1,2}):(\d{2})", r[0])
         yield date, (f"{int(t[1]):02d}:{t[2]}" if t else ""), full
