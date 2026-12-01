@@ -494,7 +494,10 @@ ul.rlist{{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px
   <div class="wk" id="wk" role="group" aria-label="الأسابيع"></div>
   <div class="rng"><label>من <select id="rf"></select></label><label>إلى <select id="rt"></select></label></div>
   <p class="rsum" id="rsum"></p>
+  <input class="search" id="rq" type="search" placeholder="ابحث عن اسم أو عدد أيام مثل 2/7…" aria-label="بحث في القائمة">
+  <p class="hits" id="rhits" aria-live="polite" hidden></p>
   <ul class="rlist" id="rlist"></ul>
+  <p class="empty" id="rnone">لا يوجد اسم مطابق</p>
   <p class="empty" id="rempty">لا يوجد حضور في هذه الفترة</p>
  </section>
  <footer class="wishes">
@@ -554,6 +557,17 @@ function openD(e){{
  const lastK=D.length?D[D.length-1][0]:0,firstK=D.length?D[0][0]:1;
  const wk=document.getElementById('wk'),rf=document.getElementById('rf'),rt=document.getElementById('rt');
  const rl=document.getElementById('rlist'),rs=document.getElementById('rsum'),re=document.getElementById('rempty');
+ const rq=document.getElementById('rq'),rh=document.getElementById('rhits'),rn=document.getElementById('rnone');
+ const nn=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+ let rdays=0;
+ function filt(){{
+  const raw=rq.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632),q=nn(raw),k=raw.match(/^\s*(\d+)\s*\/\s*(\d*)\s*$/);
+  let shown=0,all=rl.children.length;
+  for(const li of rl.children){{const ok=!q||(k?li.dataset.k===String(+k[1]):li.dataset.n.includes(q));li.hidden=!ok;shown+=ok}}
+  rh.hidden=!q||!shown;rh.innerHTML='عدد الأسماء: <b>'+shown+'</b>'+(k?' ('+(+k[1])+'/'+rdays+')':'');
+  rn.style.display=q&&all&&!shown?'block':'none';
+ }}
+ rq.addEventListener('input',filt);
  const short=ds=>{{const [y,m,d]=ds.split('-').map(Number);return d+'.'+m}};
  for(const e of D)for(const sel of [rf,rt]){{const o=document.createElement('option');o.value=e[0];o.textContent='اليوم '+e[0]+' · '+short(e[1]);sel.appendChild(o)}}
  const btns=[];
@@ -572,13 +586,14 @@ function openD(e){{
   for(const id of ids){{
    const li=document.createElement('li');li.tabIndex=0;
    li.innerHTML='<span class="id">'+id+'</span><span class="name"></span><span class="cnt">'+cnt[id]+'/'+days+'</span><span class="bar"><i style="width:'+(cnt[id]/days*100).toFixed(1)+'%"></i></span>';
-   li.querySelector('.name').textContent=NM[id]||id;
+   li.querySelector('.name').textContent=NM[id]||id;li.dataset.k=cnt[id];li.dataset.n=nn(NM[id]||'');
    const open=()=>{{const m=document.querySelector('.page li[data-id="'+id+'"]');if(m)openP(m)}};
    li.onclick=open;li.onkeydown=ev=>{{if(ev.key==='Enter')open()}};
    rl.appendChild(li);
   }}
   rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b>';
   re.style.display=ids.length?'none':'block';
+  rdays=days;filt();
  }}
  rf.onchange=rt.onchange=()=>run(+rf.value,+rt.value);
  const w=Math.floor((lastK-1)/7);run(w*7+1,Math.min(lastK,w*7+7));
