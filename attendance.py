@@ -303,7 +303,7 @@ def cmd_build():
         pct = 100 * m["count"] / total
         star = '<span class="today" title="حضر اليوم">✦</span>' if m["id"] in present_last else ""
         rows.append(
-            f'<li data-id="{m["id"]}" data-n="{html.escape(norm(m["name"]))}" tabindex="0">'
+            f'<li data-id="{m["id"]}" data-n="{html.escape(norm(m["name"]))}" data-k="{m["count"]}" tabindex="0">'
             f'<span class="id">{m["id"]}</span>'
             f'<span class="name">{html.escape(m["name"])}{star}</span>'
             f'<span class="cnt">{m["count"]}/{total}</span>'
@@ -457,7 +457,7 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
  </header>
  <section class="panel">
   <h3 class="gold">أبطال التحدي ومعدل الإنجاز ({day}/{total})</h3>
-  <input class="search" id="q" type="search" placeholder="ابحث عن اسم…" aria-label="بحث">
+  <input class="search" id="q" type="search" placeholder="ابحث عن اسم أو عدد أيام مثل 4/40…" aria-label="بحث">
   <div class="cols" role="group" aria-label="عدد الأعمدة"><button type="button" data-c="2">عمودان</button><button type="button" data-c="3">٣ أعمدة</button><button type="button" data-c="5">٥ أعمدة</button></div>
   <div id="list">
 {rows}
@@ -573,9 +573,10 @@ panel.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{{passive:true}})
 panel.addEventListener('touchend',e=>{{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
  if(Math.abs(dx)>60&&!panel.classList.contains('searching'))show(cur+(dx>0?1:-1))}});
 document.getElementById('q').addEventListener('input',e=>{{
- const q=n(e.target.value);let shown=0;
+ const raw=e.target.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632),q=n(raw);let shown=0;
+ const k=raw.match(/^\s*(\d+)\s*\/\s*(\d*)\s*$/);          // "4/40" or "4/" -> only that counter
  panel.classList.toggle('searching',!!q);
- for(const li of items){{const ok=!q||li.dataset.n.includes(q);li.hidden=!ok;shown+=ok}}
+ for(const li of items){{const ok=!q||(k?li.dataset.k===String(+k[1]):li.dataset.n.includes(q));li.hidden=!ok;shown+=ok}}
  if(q)pages.forEach(p=>p.hidden=![...p.children].some(li=>!li.hidden));else show(cur);
  document.getElementById('empty').style.display=shown?'none':'block';
 }});
