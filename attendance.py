@@ -139,7 +139,9 @@ def cmd_remove(*ids):
 
 
 START = datetime.date(2026, 11, 28)        # day 1 of the challenge
-ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم حمزة خطيب"}      # sheet spelling -> known name
+ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم حمزة خطيب",
+           "عبدالحي محمد مطران": "عبد الحي محمد مطران"}      # sheet spelling -> known name
+MANUAL = [("2026-11-30", "عبيدة خليلية")]     # attendance added by hand (date, name), kept across syncs
 
 
 def today_local():
@@ -211,6 +213,8 @@ def complete_names(members, seen):
     """Lengthen a member's name to 'name father family' when the sheet has it (keeps our spelling)."""
     taken = {norm(m["name"]) for m in members}
     for m in members:
+        if m.get("full"):                 # completed once already: don't keep growing on typos
+            continue
         mine = norm(m["name"]).split()
         own = dict(zip(mine, m["name"].split()))
         longer, votes = {}, {}
@@ -234,6 +238,7 @@ def complete_names(members, seen):
         print(f"  name completed: #{m['id']} {m['name']} -> {longer[top[0]]}")
         taken.discard(norm(m["name"]))
         m["name"] = longer[top[0]]
+        m["full"] = True
         taken.add(top[0])
 
 
@@ -255,6 +260,12 @@ def cmd_sync(src=None):
             tt = times.setdefault(date, {})
             if tm and (str(i) not in tt or tm < tt[str(i)]):
                 tt[str(i)] = tm
+    for ds, name in MANUAL:
+        date, i = datetime.date.fromisoformat(ds), match(name)
+        if i is None:
+            print("  manual entry not matched:", name, ds)
+        elif START <= date <= last_day:
+            days.setdefault(date, set()).add(i)
     for m in d["members"]:
         m["count"] = sum(m["id"] in ids for ids in days.values())
     complete_names(d["members"], seen)
@@ -412,7 +423,7 @@ li[hidden]{{display:none}}
 .cols{{display:flex;justify-content:center;gap:6px;margin:0 auto 12px}}
 .cols button{{font:inherit;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px;border:1px solid rgba(217,169,58,.55);background:rgba(255,255,255,.05);color:var(--gold2);cursor:pointer}}
 .cols button.on{{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1c1405}}
-ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
+ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{column-count:5}}body.c5 li{{grid-template-columns:1.6em 1fr auto;column-gap:4px;row-gap:3px}}body.c5 .name{{grid-column:2/4;font-size:clamp(11px,1.3vw,17px);line-height:1.25}}body.c5 .bar{{grid-column:2;grid-row:2;margin-top:0}}body.c5 .cnt{{grid-column:3;grid-row:2;font-size:clamp(9px,1vw,13px)}}body.c5 ul.page{{column-gap:clamp(8px,1.6vw,22px)}}
 @media (max-width:760px){{body.c2 .name{{font-size:clamp(13px,3.9vw,17px)}}body.c2 .cnt{{font-size:clamp(11px,3vw,13px)}}body.c2 .id{{font-size:clamp(11px,3.2vw,14px)}}}}
 .panel.chartp h3{{margin-bottom:4px}}
 .chartp .hint{{text-align:center;color:var(--mute);font-size:14px;margin:0 0 10px}}
@@ -447,7 +458,7 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
  <section class="panel">
   <h3 class="gold">أبطال التحدي ومعدل الإنجاز ({day}/{total})</h3>
   <input class="search" id="q" type="search" placeholder="ابحث عن اسم…" aria-label="بحث">
-  <div class="cols" role="group" aria-label="عدد الأعمدة"><button type="button" data-c="2">عمودان</button><button type="button" data-c="3">٣ أعمدة</button></div>
+  <div class="cols" role="group" aria-label="عدد الأعمدة"><button type="button" data-c="2">عمودان</button><button type="button" data-c="3">٣ أعمدة</button><button type="button" data-c="5">٥ أعمدة</button></div>
   <div id="list">
 {rows}
   </div>
@@ -482,9 +493,9 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}
 <script>
 (function(){{
  var k='fajr-cols',c=null;try{{c=localStorage.getItem(k)}}catch(e){{}}
- if(c!=='2'&&c!=='3')c=window.innerWidth<=600?'2':'3';
+ if(c!=='2'&&c!=='3'&&c!=='5')c=window.innerWidth<=600?'2':'3';
  var bs=document.querySelectorAll('.cols button');
- function set(v,save){{document.body.classList.toggle('c2',v==='2');bs.forEach(function(b){{b.classList.toggle('on',b.dataset.c===v)}});if(save)try{{localStorage.setItem(k,v)}}catch(e){{}}}}
+ function set(v,save){{document.body.classList.toggle('c2',v==='2');document.body.classList.toggle('c5',v==='5');bs.forEach(function(b){{b.classList.toggle('on',b.dataset.c===v)}});if(save)try{{localStorage.setItem(k,v)}}catch(e){{}}}}
  bs.forEach(function(b){{b.onclick=function(){{set(b.dataset.c,true)}}}});set(c,false);
 }})();
 const V={visits},ORD={ords},WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
