@@ -383,6 +383,7 @@ h2{{font-size:clamp(22px,5vw,42px);font-weight:800;margin:0;line-height:1.3}}
  border:1px solid rgba(217,169,58,.45);background:rgba(255,255,255,.06);color:var(--ink)}}
 .search::placeholder{{color:var(--mute)}}
 .search:focus{{outline:2px solid var(--gold);outline-offset:1px}}
+.hits{{text-align:center;margin:-6px 0 12px;font-weight:800;color:var(--gold2)}}.hits[hidden]{{display:none}}.hits b{{font-size:1.25em}}
 ul.page{{list-style:none;margin:0;padding:0;column-gap:clamp(8px,2.6vw,36px);column-rule:1px solid rgba(217,169,58,.3)}}
 li{{break-inside:avoid;display:grid;grid-template-columns:1.6em 1fr auto;column-gap:clamp(3px,.8vw,8px);align-items:center;padding:5px 2px 7px}}
 li[hidden]{{display:none}}
@@ -458,6 +459,7 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
  <section class="panel">
   <h3 class="gold">أبطال التحدي ومعدل الإنجاز ({day}/{total})</h3>
   <input class="search" id="q" type="search" placeholder="ابحث عن اسم أو عدد أيام مثل 4/40…" aria-label="بحث">
+  <p class="hits" id="hits" aria-live="polite" hidden></p>
   <div class="cols" role="group" aria-label="عدد الأعمدة"><button type="button" data-c="2">عمودان</button><button type="button" data-c="3">٣ أعمدة</button><button type="button" data-c="5">٥ أعمدة</button></div>
   <div id="list">
 {rows}
@@ -579,6 +581,7 @@ document.getElementById('q').addEventListener('input',e=>{{
  for(const li of items){{const ok=!q||(k?li.dataset.k===String(+k[1]):li.dataset.n.includes(q));li.hidden=!ok;shown+=ok}}
  if(q)pages.forEach(p=>p.hidden=![...p.children].some(li=>!li.hidden));else show(cur);
  document.getElementById('empty').style.display=shown?'none':'block';
+ const h=document.getElementById('hits');h.hidden=!q||!shown;h.innerHTML='عدد الأسماء: <b>'+shown+'</b>'+(k?' ('+(+k[1])+'/{total})':'');
 }});
 show(0);
 </script>
