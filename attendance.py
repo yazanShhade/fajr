@@ -440,6 +440,16 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
 .xaxis span{{flex:1 1 0;min-width:0;text-align:center;font-size:clamp(8px,1.4vw,12px);color:var(--mute);font-weight:700;direction:ltr}}
 .chartp .ylab{{text-align:center;color:var(--mute);font-size:13px;margin-top:6px}}
 .card .dn.nm{{cursor:pointer}}
+.rangep .wk{{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 10px}}
+.rangep .wk button{{font:inherit;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid rgba(217,169,58,.55);background:rgba(255,255,255,.05);color:var(--gold2);cursor:pointer}}
+.rangep .wk button.on{{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1c1405}}
+.rangep .wk button[disabled]{{opacity:.35;cursor:default}}
+.rng{{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;color:var(--mute);font-weight:700}}
+.rng select{{font:inherit;font-weight:700;padding:5px 10px;border-radius:10px;border:1px solid rgba(217,169,58,.45);background:#0c1a3a;color:var(--ink)}}
+.rsum{{text-align:center;margin:0 0 12px;font-weight:800;color:var(--gold2)}}.rsum b{{font-size:1.2em}}
+ul.rlist{{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px,2.6vw,36px);column-rule:1px solid rgba(217,169,58,.3)}}
+@media (max-width:760px){{ul.rlist{{column-count:2}}}}
+.rlist li{{cursor:pointer}}
 </style>
 </head>
 <body>
@@ -478,6 +488,14 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
   <div class="chart" id="chart"></div>
   <div class="xaxis" id="xaxis"></div>
   <p class="ylab">أيام التحدي (1 – {total})</p>
+ </section>
+ <section class="panel rangep">
+  <h3 class="gold">الحضور حسب الأسبوع أو الفترة</h3>
+  <div class="wk" id="wk" role="group" aria-label="الأسابيع"></div>
+  <div class="rng"><label>من <select id="rf"></select></label><label>إلى <select id="rt"></select></label></div>
+  <p class="rsum" id="rsum"></p>
+  <ul class="rlist" id="rlist"></ul>
+  <p class="empty" id="rempty">لا يوجد حضور في هذه الفترة</p>
  </section>
  <footer class="wishes">
   <p class="wish">بالتوفيق لجميع المشاركين 🌅</p>
@@ -530,6 +548,40 @@ function openD(e){{
   ch.appendChild(b);
   const x=document.createElement('span');x.textContent=(k===1||k%5===0||k===lastK)?k:'';xa.appendChild(x);
  }}
+}})();
+(function(){{
+ const T={total},by={{}};D.forEach(e=>by[e[0]]=e);
+ const lastK=D.length?D[D.length-1][0]:0,firstK=D.length?D[0][0]:1;
+ const wk=document.getElementById('wk'),rf=document.getElementById('rf'),rt=document.getElementById('rt');
+ const rl=document.getElementById('rlist'),rs=document.getElementById('rsum'),re=document.getElementById('rempty');
+ const short=ds=>{{const [y,m,d]=ds.split('-').map(Number);return d+'.'+m}};
+ for(const e of D)for(const sel of [rf,rt]){{const o=document.createElement('option');o.value=e[0];o.textContent='اليوم '+e[0]+' · '+short(e[1]);sel.appendChild(o)}}
+ const btns=[];
+ function mk(label,a,b){{const x=document.createElement('button');x.type='button';x.textContent=label;x.dataset.a=a;x.dataset.b=b;
+  if(a>lastK)x.disabled=true;x.onclick=()=>run(a,Math.min(b,lastK));wk.appendChild(x);btns.push(x)}}
+ for(let w=0;w*7<T;w++)mk('الأسبوع '+ORD[w+1],w*7+1,Math.min(T,w*7+7));
+ mk('كل الأيام',1,T);
+ function run(a,b){{
+  a=Math.max(a,firstK);if(b<a)[a,b]=[b,a];
+  rf.value=a;rt.value=b;
+  btns.forEach(x=>x.classList.toggle('on',+x.dataset.a===a&&Math.min(+x.dataset.b,lastK)===b));
+  const cnt={{}};let days=0;
+  for(let k=a;k<=b;k++){{const e=by[k];if(!e)continue;days++;for(const [id] of e[2])cnt[id]=(cnt[id]||0)+1}}
+  const ids=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]||x-y);
+  rl.innerHTML='';
+  for(const id of ids){{
+   const li=document.createElement('li');li.tabIndex=0;
+   li.innerHTML='<span class="id">'+id+'</span><span class="name"></span><span class="cnt">'+cnt[id]+'/'+days+'</span><span class="bar"><i style="width:'+(cnt[id]/days*100).toFixed(1)+'%"></i></span>';
+   li.querySelector('.name').textContent=NM[id]||id;
+   const open=()=>{{const m=document.querySelector('.page li[data-id="'+id+'"]');if(m)openP(m)}};
+   li.onclick=open;li.onkeydown=ev=>{{if(ev.key==='Enter')open()}};
+   rl.appendChild(li);
+  }}
+  rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b>';
+  re.style.display=ids.length?'none':'block';
+ }}
+ rf.onchange=rt.onchange=()=>run(+rf.value,+rt.value);
+ const w=Math.floor((lastK-1)/7);run(w*7+1,Math.min(lastK,w*7+7));
 }})();
 
 function openP(li){{
