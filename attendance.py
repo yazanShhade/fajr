@@ -140,8 +140,9 @@ def cmd_remove(*ids):
 
 START = datetime.date(2026, 11, 28)        # day 1 of the challenge
 ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم حمزة خطيب",
-           "عبدالحي محمد مطران": "عبد الحي محمد مطران"}      # sheet spelling -> known name
-MANUAL = [("2026-11-30", "عبيدة خليلية")]     # attendance added by hand (date, name), kept across syncs
+           "عبدالحي محمد مطران": "عبد الحي محمد مطران",
+           "عاطف هيثم عاطف": "عاطف هيثم عثمان"}      # sheet spelling -> known name
+MANUAL = [("2026-11-30", "عبيدة خليلية"), ("2026-12-01", "خطاب خالد خطيب")]     # attendance added by hand (date, name), kept across syncs
 
 
 def today_local():
