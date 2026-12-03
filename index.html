@@ -119,6 +119,12 @@ ul.page{column-count:3}body.c2 ul.page{column-count:2}body.c5 ul.page{column-cou
 ul.rlist{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px,2.6vw,36px);column-rule:1px solid rgba(217,169,58,.3)}
 @media (max-width:760px){ul.rlist{column-count:2}}
 .rlist li{cursor:pointer}
+.rsort{display:flex;justify-content:center;align-items:center;gap:6px;margin:0 0 12px;color:var(--mute);font-weight:700}
+.rsort button{font:inherit;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px;border:1px solid rgba(217,169,58,.55);background:rgba(255,255,255,.05);color:var(--gold2);cursor:pointer}
+.rsort button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1c1405}
+.rlist .avg{-webkit-text-fill-color:#9fe3b4;color:#9fe3b4;filter:none;font-size:.72em;font-weight:700;margin:0 14px 0 0;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+@media (max-width:760px){.rlist .avg{display:block;margin:1px 0 0}}
+.rsum small{color:var(--mute);font-weight:600;font-size:.8em}
 </style>
 </head>
 <body>
@@ -236,6 +242,7 @@ ul.rlist{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px,
   <div class="rng"><label>من <select id="rf"></select></label><label>إلى <select id="rt"></select></label></div>
   <p class="rsum" id="rsum"></p>
   <input class="search" id="rq" type="search" placeholder="ابحث عن اسم أو عدد أيام مثل 2/7…" aria-label="بحث في القائمة">
+  <div class="rsort" role="group" aria-label="الترتيب">ترتيب حسب: <button type="button" data-s="days" class="on">عدد الأيام</button><button type="button" data-s="avg">⏱ متوسط الوقت</button></div>
   <p class="hits" id="rhits" aria-live="polite" hidden></p>
   <ul class="rlist" id="rlist"></ul>
   <p class="empty" id="rnone">لا يوجد اسم مطابق</p>
@@ -300,7 +307,7 @@ function openD(e){
  const rl=document.getElementById('rlist'),rs=document.getElementById('rsum'),re=document.getElementById('rempty');
  const rq=document.getElementById('rq'),rh=document.getElementById('rhits'),rn=document.getElementById('rnone');
  const nn=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
- let rdays=0;
+ let rdays=0,smode='days';
  function filt(){
   const raw=rq.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632),q=nn(raw),k=raw.match(/^\s*(\d+)\s*\/\s*(\d*)\s*$/);
   let shown=0,all=rl.children.length;
@@ -320,23 +327,30 @@ function openD(e){
   a=Math.max(a,firstK);if(b<a)[a,b]=[b,a];
   rf.value=a;rt.value=b;
   btns.forEach(x=>x.classList.toggle('on',+x.dataset.a===a&&Math.min(+x.dataset.b,lastK)===b));
-  const cnt={};let days=0;
-  for(let k=a;k<=b;k++){const e=by[k];if(!e)continue;days++;for(const [id] of e[2])cnt[id]=(cnt[id]||0)+1}
-  const ids=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]||x-y);
+  const cnt={},tsum={},tn={};let days=0;
+  for(let k=a;k<=b;k++){const e=by[k];if(!e)continue;days++;for(const [id,tm] of e[2]){cnt[id]=(cnt[id]||0)+1;
+   const t=/^(\d{1,2}):(\d{2})$/.exec(tm||'');if(t){tsum[id]=(tsum[id]||0)+(+t[1])*60+(+t[2]);tn[id]=(tn[id]||0)+1}}}
+  const avg=id=>{const m=Math.round(tsum[id]/tn[id]);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+  const am=id=>tn[id]?tsum[id]/tn[id]:1e9;
+  const ids=Object.keys(cnt).sort(smode==='avg'?(x,y)=>am(x)-am(y)||cnt[y]-cnt[x]||x-y:(x,y)=>cnt[y]-cnt[x]||x-y);
   rl.innerHTML='';
   for(const id of ids){
    const li=document.createElement('li');li.tabIndex=0;
    li.innerHTML='<span class="id">'+id+'</span><span class="name"></span><span class="cnt">'+cnt[id]+'/'+days+'</span><span class="bar"><i style="width:'+(cnt[id]/days*100).toFixed(1)+'%"></i></span>';
-   li.querySelector('.name').textContent=NM[id]||id;li.dataset.k=cnt[id];li.dataset.n=nn(NM[id]||'');
+   li.querySelector('.name').textContent=NM[id]||id;
+   if(tn[id]){const av=document.createElement('span');av.className='avg';av.textContent='⏱ '+avg(id);
+    av.title='متوسط وقت التسجيل في '+tn[id]+' '+(tn[id]===1?'يوم':'أيام');li.querySelector('.name').appendChild(av)}li.dataset.k=cnt[id];li.dataset.n=nn(NM[id]||'');
    const open=()=>{const m=document.querySelector('.page li[data-id="'+id+'"]');if(m)openP(m)};
    li.onclick=open;li.onkeydown=ev=>{if(ev.key==='Enter')open()};
    rl.appendChild(li);
   }
-  rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b>';
+  rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b><br><small>⏱ متوسط وقت التسجيل لكل اسم (الأيام بلا وقت لا تُحسب)</small>';
   re.style.display=ids.length?'none':'block';
   rdays=days;filt();
  }
  rf.onchange=rt.onchange=()=>run(+rf.value,+rt.value);
+ const sb=document.querySelectorAll('.rsort button');
+ sb.forEach(x=>x.onclick=()=>{smode=x.dataset.s;sb.forEach(y=>y.classList.toggle('on',y===x));run(+rf.value,+rt.value)});
  const w=Math.floor((lastK-1)/7);run(w*7+1,Math.min(lastK,w*7+7));
 })();
 
