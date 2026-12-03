@@ -200,13 +200,30 @@ def matcher(members):
     # alias targets may since have gained a father name, so resolve them like any name
     alias = {norm(k): exact.get(norm(v)) or fuzzy(norm(v)) for k, v in ALIASES.items()}
 
+    def lev(a, b):
+        prev = list(range(len(b) + 1))
+        for i, ca in enumerate(a, 1):
+            cur = [i]
+            for j, cb in enumerate(b, 1):
+                cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+            prev = cur
+        return prev[-1]
+
+    def typo(k):
+        """Unique known name within 2 letter edits (spaces ignored): عتمان/عثمان, الحلبم/الحليم."""
+        a = k.replace(" ", "")
+        ds = sorted((lev(a, kn.replace(" ", "")), i) for kn, i in exact.items())
+        if ds and ds[0][0] <= 2 and (len(ds) == 1 or ds[1][0] >= ds[0][0] + 2):
+            return ds[0][1]
+        return None
+
     def match(name):
         k = norm(name)
         if k in exact:
             return exact[k]
         if alias.get(k):
             return alias[k]
-        return fuzzy(k)
+        return fuzzy(k) or typo(k)
     return match
 
 
