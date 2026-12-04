@@ -141,7 +141,8 @@ def cmd_remove(*ids):
 START = datetime.date(2026, 11, 28)        # day 1 of the challenge
 ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم حمزة خطيب",
            "عبدالحي محمد مطران": "عبد الحي محمد مطران",
-           "عاطف هيثم عاطف": "عاطف هيثم عثمان"}      # sheet spelling -> known name
+           "عاطف هيثم عاطف": "عاطف هيثم عثمان",
+           "عبد الحي مطربان": "عبد الحي محمد مطران", "عباس علي صالح": "عباس علي علي الصالح"}      # sheet spelling -> known name
 MANUAL = [("2026-11-30", "عبيدة خليلية"), ("2026-12-01", "خطاب خالد خطيب"),
           ("2026-11-28", "يحيى حسن حمدان"), ("2026-11-29", "يحيى حسن حمدان"), ("2026-11-30", "يحيى حسن حمدان"),
           ("2026-11-29", "ورد حمزة خطيب"), ("2026-12-02", "ورد حمزة خطيب"),
@@ -186,7 +187,7 @@ def sheet_rows(src):
             continue
         date = datetime.date(int(m[3]), int(m[2]), int(m[1]))
         first, fam = " ".join(r[c_first].split()), " ".join(r[c_fam].split())
-        father = " ".join(r[c_father].split()) if c_father is not None else ""
+        father = " ".join(r[c_father].split()).strip("—–-_. ") if c_father is not None else ""
         if father and not norm(first).endswith(norm(father)):
             first = f"{first} {father}"
         full = first if not fam or norm(first).endswith(norm(fam)) else f"{first} {fam}"
