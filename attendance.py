@@ -144,8 +144,10 @@ ALIASES = {"احمد غمبض": "أحمد غميض", "آدم خطيب": "آدم 
            "عاطف هيثم عاطف": "عاطف هيثم عثمان",
            "عبد الحي مطربان": "عبد الحي محمد مطران", "عباس علي صالح": "عباس علي علي الصالح",
            "عمار احمد عتمان": "عمار أحمد عثمان"}      # sheet spelling -> known name
+# days removed by hand (wrong rows in the sheet), applied after MANUAL
+EXCLUDE = [("2026-11-28", "يحيى حسن حمدان")]
 MANUAL = [("2026-11-30", "عبيدة خليلية"), ("2026-12-01", "خطاب خالد خطيب"),
-          ("2026-11-28", "يحيى حسن حمدان"), ("2026-11-29", "يحيى حسن حمدان"), ("2026-11-30", "يحيى حسن حمدان"),
+          ("2026-11-29", "يحيى حسن حمدان"), ("2026-11-30", "يحيى حسن حمدان"),
           ("2026-11-29", "ورد حمزة خطيب"), ("2026-12-02", "ورد حمزة خطيب"),
           ("2026-12-01", "عدي مخلص عمرو"), ("2026-12-02", "عدي مخلص عمرو"), ("2026-12-03", "عدي مخلص عمرو"),
           ("2026-11-28", "محمد زهير نجم"), ("2026-11-29", "محمد زهير نجم"),
@@ -291,6 +293,10 @@ def cmd_sync(src=None):
             print("  manual entry not matched:", name, ds)
         elif START <= date <= last_day:
             days.setdefault(date, set()).add(i)
+    for ds, name in EXCLUDE:
+        date, i = datetime.date.fromisoformat(ds), match(name)
+        days.get(date, set()).discard(i)
+        times.get(date, {}).pop(str(i), None)
     for m in d["members"]:
         m["count"] = sum(m["id"] in ids for ids in days.values())
     complete_names(d["members"], seen)
