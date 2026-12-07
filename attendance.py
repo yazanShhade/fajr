@@ -313,6 +313,19 @@ def cmd_sync(src=None):
     cmd_build()
 
 
+def cmd_gallery(*paths):
+    """Copy banner pictures (banner-dayN.jpg) into gallery/, resized for the web, then rebuild."""
+    from PIL import Image
+    (HERE / "gallery").mkdir(exist_ok=True)
+    for p in paths:
+        p = pathlib.Path(p)
+        im = Image.open(p).convert("RGB")
+        im.thumbnail((1600, 900))
+        im.save(HERE / "gallery" / p.name, quality=82, optimize=True, progressive=True)
+        print("added", p.name)
+    cmd_build()
+
+
 def data_uri(path, mime):
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
@@ -339,7 +352,17 @@ def cmd_build():
             f'<span class="name">{html.escape(m["name"])}{star}</span>'
             f'<span class="cnt">{m["count"]}/{total}</span>'
             f'<span class="bar"><i style="width:{pct:.2f}%"></i></span></li>')
+    gal = []
+    for f in sorted((HERE / "gallery").glob("banner-day*.jpg"), key=lambda f: int(re.sub(r"\D", "", f.stem))):
+        k = int(re.sub(r"\D", "", f.stem))
+        dd = START + datetime.timedelta(days=k - 1)
+        cap = f"اليوم {ordinal(k)} – {DAYS_AR[dd.weekday()]} {dd.day}.{dd.month}.{dd.year}"
+        gal.append(f'<figure><a href="gallery/{f.name}" data-cap="{cap}"><img src="gallery/{f.name}" alt="{cap}" loading="lazy"></a>'
+                   f'<figcaption>{cap}</figcaption></figure>')
+    gallery = ('<section class="panel galp"><h3 class="gold">صور أيام التحدي</h3>'
+               '<p class="hint">اضغط على الصورة لتكبيرها</p><div class="gal">' + "".join(gal) + '</div></section>') if gal else ""
     page = TEMPLATE.format(
+        gallery=gallery,
         bg=data_uri(HERE / "mosque.jpg", "image/jpeg"),
         logo=data_uri(HERE / "logo-small.webp", "image/webp"),
         dayword=ordinal(day),
@@ -469,6 +492,18 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
 .chart .col:not([disabled]):hover i,.chart .col:focus-visible i{{filter:brightness(1.2)}}
 .xaxis{{display:flex;gap:clamp(1px,.5vw,5px);padding:3px 2px 0}}
 .xaxis span{{flex:1 1 0;min-width:0;text-align:center;font-size:clamp(8px,1.4vw,12px);color:var(--mute);font-weight:700;direction:ltr}}
+.galp .hint{{text-align:center;color:var(--mute);font-size:14px;margin:0 0 12px}}
+.gal{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}}
+.gal figure{{margin:0;border:1px solid rgba(217,169,58,.45);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}}
+.gal img{{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .25s}}
+.gal a:hover img,.gal a:focus-visible img{{transform:scale(1.03)}}
+.gal figcaption{{text-align:center;padding:7px 6px;font-weight:700;color:var(--gold2);-webkit-text-fill-color:var(--gold2)}}
+.lbox{{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(4,10,24,.92)}}
+.lbox.open{{display:flex}}
+.lbox img{{max-width:100%;max-height:82vh;border-radius:10px;box-shadow:0 0 24px rgba(0,0,0,.6)}}
+.lbox p{{margin:0;color:var(--gold2);font-weight:700}}
+.lbox .nav{{display:flex;gap:10px;direction:ltr}}
+.lbox button{{font:inherit;font-size:18px;padding:6px 16px;border-radius:999px;border:1px solid rgba(217,169,58,.6);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}}
 .chartp .ylab{{text-align:center;color:var(--mute);font-size:13px;margin-top:6px}}
 .card .dn.nm{{cursor:pointer}}
 .rangep .wk{{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 10px}}
@@ -538,6 +573,7 @@ ul.rlist{{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px
   <p class="empty" id="rnone">لا يوجد اسم مطابق</p>
   <p class="empty" id="rempty">لا يوجد حضور في هذه الفترة</p>
  </section>
+ {gallery}
  <footer class="wishes">
   <p class="wish">بالتوفيق لجميع المشاركين 🌅</p>
   <p class="dua">نسأل الله أن يجعلنا وإياكم من أهل الفجر والثبات عليه</p>
@@ -697,6 +733,20 @@ document.getElementById('q').addEventListener('input',e=>{{
 }});
 show(0);
 </script>
+<div class="lbox" id="lbox" role="dialog" aria-modal="true"><img id="limg" alt=""><p id="lcap"></p>
+<div class="nav"><button type="button" id="lprev">‹</button><button type="button" id="lx">×</button><button type="button" id="lnext">›</button></div></div>
+<script>
+(()=>{{const A=[...document.querySelectorAll('.gal a')];if(!A.length)return;
+const L=document.getElementById('lbox'),I=document.getElementById('limg'),C=document.getElementById('lcap');let n=0;
+const show=k=>{{n=(k+A.length)%A.length;I.src=A[n].href;I.alt=C.textContent=A[n].dataset.cap;L.classList.add('open')}};
+const close=()=>L.classList.remove('open');
+A.forEach((a,k)=>a.onclick=e=>{{e.preventDefault();show(k)}});
+document.getElementById('lx').onclick=close;
+document.getElementById('lprev').onclick=()=>show(n-1);document.getElementById('lnext').onclick=()=>show(n+1);
+L.onclick=e=>{{if(e.target===L)close()}};
+document.addEventListener('keydown',e=>{{if(!L.classList.contains('open'))return;
+ if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(n-1);else if(e.key==='ArrowRight')show(n+1)}});}})();
+</script>
 </body>
 </html>
 """
@@ -705,4 +755,4 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a:
         sys.exit(__doc__)
-    {"init": cmd_init, "add": cmd_add, "undo": cmd_undo, "build": cmd_build, "sync": cmd_sync, "remove": cmd_remove}[a[0]](*a[1:])
+    {"gallery": cmd_gallery, "init": cmd_init, "add": cmd_add, "undo": cmd_undo, "build": cmd_build, "sync": cmd_sync, "remove": cmd_remove}[a[0]](*a[1:])

@@ -11,6 +11,7 @@
 - الضغط على اسم المشارك يعرض الأيام التي حضرها ووقت تسجيله في كل يوم.
 - رسم بياني لعدد الحاضرين في كل يوم، والضغط على أي يوم يعرض أسماء من حضروا فيه.
 - بحث بالاسم أو بالعدد (مثلاً 4/40)، وعرض القائمة في عمودين أو ثلاثة أو خمسة.
+- صور أيام التحدي: صورة المجموعة لكل يوم مع عدد الحاضرين، والضغط على الصورة يكبّرها.
 
 الصفحة لا تعرض أرقام الهواتف ولا أي معلومات شخصية غير الاسم.
 
@@ -30,6 +31,7 @@ A static page served by GitHub Pages. `index.html` is generated, so don't edit i
 | `data.json` | Participants (id, name, count) and per-day history with form times |
 | `index.html` | The generated page, with the images embedded |
 | `mosque.jpg`, `logo-small.webp` | Images embedded into the page |
+| `gallery/banner-dayN.jpg` | Daily group banners (1600 px) shown at the bottom of the page |
 | `.github/workflows/daily.yml` | Daily job (currently disabled; the update runs from a PC cron job instead) |
 
 ### Commands
@@ -39,6 +41,7 @@ SHEET_ID=... python3 attendance.py sync   # recount from the Google Form sheet a
 python3 attendance.py sync export.csv     # same, from a downloaded CSV
 python3 attendance.py build               # rebuild index.html from data.json
 python3 attendance.py remove ID...        # delete participants and renumber 1..N
+python3 attendance.py gallery banner-day11.jpg   # add a day's banner to the gallery and rebuild
 ```
 
 How `sync` works:
