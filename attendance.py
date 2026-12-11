@@ -774,20 +774,29 @@ show(0);
 const spin=document.getElementById('wspin'),win=document.getElementById('wwin');
 const COLS=['#1f8a43','#0e2a63','#c58e1d','#2f6fbf','#146b34','#7a4f0c'];
 let names=[],rot=0,busy=false,AC=null,mute=false;
-const ac=()=>{{if(!AC){{try{{AC=new (window.AudioContext||window.webkitAudioContext)()}}catch(e){{}}}}if(AC&&AC.state==='suspended')AC.resume();return AC}};
+let OUT=null,UNL=false;
+const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const ac=()=>{{if(!AC){{try{{if(navigator.audioSession)navigator.audioSession.type='playback';
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const c=AC.createDynamicsCompressor();OUT=AC.createGain();OUT.gain.value=1.6;OUT.connect(c);c.connect(AC.destination)}}catch(e){{}}}}
+ if(AC&&AC.state!=='running')AC.resume();return AC}};
+function unlock(){{const a=ac();if(!a||UNL)return;UNL=true;
+ try{{const el=new Audio(SIL);el.loop=true;el.setAttribute('playsinline','');el.play().catch(()=>{{}})}}catch(e){{}}
+ try{{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}}catch(e){{}}}}
+['touchend','click','pointerup'].forEach(ev=>document.addEventListener(ev,unlock,{{capture:true,passive:true}}));
 function tick(v){{const a=ac();if(!a||mute)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
  o.type='triangle';o.frequency.value=700+v*700;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);
- o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06)}}
+ o.connect(g);g.connect(OUT||a.destination);o.start(t);o.stop(t+.06)}}
 function drum(dur){{const a=ac();if(!a||mute)return;const t=a.currentTime,n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(0.55+0.45*Math.sin(i/a.sampleRate*2*Math.PI*14));
  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=320;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+dur*.55);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(f);f.connect(g);g.connect(a.destination);src.start(t);src.stop(t+dur)}}
+ src.connect(f);f.connect(g);g.connect(OUT||a.destination);src.start(t);src.stop(t+dur)}}
 function fanfare(){{const a=ac();if(!a||mute)return;const t=a.currentTime;
  [[523.25,0,.15],[659.25,.14,.15],[783.99,.28,.15],[1046.5,.42,.9],[783.99,.42,.9],[659.25,.42,.9]].forEach(([f,st,len])=>{{
   const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;const s0=t+st;
   g.gain.setValueAtTime(0,s0);g.gain.linearRampToValueAtTime(.07,s0+.02);g.gain.exponentialRampToValueAtTime(.001,s0+len);
-  o.connect(g);g.connect(a.destination);o.start(s0);o.stop(s0+len+.05)}})}}
+  o.connect(g);g.connect(OUT||a.destination);o.start(s0);o.stop(s0+len+.05)}})}}
 function party(){{const P=document.createElement('div');P.className='party';document.body.appendChild(P);
  const B=['🎈','🎈','🎈','🎉'],F=['🌸','🌺','🌷','🌼','💐','🌹','🌻'];
  for(let k=0;k<70;k++){{const up=rnd()<.45,e=document.createElement('i');e.className=up?'up':'down';
@@ -814,7 +823,7 @@ function open(){{const F=window.WFULL;if(!F||F.ids.length<2)return;
  document.getElementById('wtitle').textContent='🎡 سحب بين من حضر كل الأيام ('+F.days+'/'+F.days+')';
  document.getElementById('wsub').textContent=(F.a===F.b?'اليوم '+F.a:'من اليوم '+F.a+' إلى اليوم '+F.b)+' — عدد المشاركين في السحب: '+names.length;
  win.textContent='';rot=-Math.PI/2;M.classList.add('open');spin.disabled=false;size()}}
-function go(){{if(busy)return;busy=true;spin.disabled=true;win.textContent='';win.classList.remove('pop');ac();
+function go(){{if(busy)return;busy=true;spin.disabled=true;win.textContent='';win.classList.remove('pop');unlock();ac();
  const n=names.length,s=2*Math.PI/n,idx=Math.floor(rnd()*n),j=(rnd()-.5)*.7;
  let target=-Math.PI/2-(idx+.5+j)*s;const turns=6+Math.floor(rnd()*4);
  while(target<rot+turns*2*Math.PI)target+=2*Math.PI;
