@@ -107,6 +107,25 @@ ul.page{column-count:3}body.c2 ul.page{column-count:2}body.c5 ul.page{column-cou
 .chart .col:not([disabled]):hover i,.chart .col:focus-visible i{filter:brightness(1.2)}
 .xaxis{display:flex;gap:clamp(1px,.5vw,5px);padding:3px 2px 0}
 .xaxis span{flex:1 1 0;min-width:0;text-align:center;font-size:clamp(8px,1.4vw,12px);color:var(--mute);font-weight:700;direction:ltr}
+
+.drawb{text-align:center;margin:0 0 12px}
+#wheelb{font:inherit;font-weight:900;font-size:16px;padding:9px 20px;border-radius:999px;border:0;cursor:pointer;color:#1c1405;
+ background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 4px 14px rgba(217,169,58,.35)}
+#wheelb[disabled]{opacity:.4;cursor:default}
+.wheelm{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:rgba(4,10,24,.94)}
+.wheelm.open{display:flex}
+.wheelm h4{margin:0;font-size:clamp(18px,4.5vw,26px);font-weight:900;color:var(--gold2);text-align:center}
+.wheelm .sub{margin:-6px 0 0;color:var(--mute);font-size:14px;text-align:center}
+.wwrap{position:relative;width:min(92vw,calc(100vh - 300px),calc(100dvh - 300px),600px);aspect-ratio:1;flex:none}
+.wwrap canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 6px #d9a93a,0 0 30px rgba(217,169,58,.45)}
+.wwrap .ptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #fff;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));z-index:2}
+.wwrap .hub{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff3c2,#d9a93a 55%,#a87818);box-shadow:0 0 12px rgba(0,0,0,.5);display:grid;place-items:center;font-size:clamp(16px,4vw,28px)}
+.wbtns{display:flex;gap:10px}
+.wbtns button{font:inherit;font-weight:900;font-size:17px;padding:9px 22px;border-radius:999px;border:1px solid rgba(217,169,58,.6);cursor:pointer;background:rgba(255,255,255,.06);color:var(--ink)}
+.wbtns #wspin{background:linear-gradient(180deg,#8ee6a4,#1f8a43);color:#05230f;border:0}
+.wbtns button[disabled]{opacity:.45;cursor:default}
+.wwin{min-height:2.2em;text-align:center;font-weight:900;font-size:clamp(20px,5.5vw,34px);color:var(--gold2);-webkit-text-fill-color:var(--gold2)}
 .galp .hint{text-align:center;color:var(--mute);font-size:14px;margin:0 0 12px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
 .gal figure{margin:0;border:1px solid rgba(217,169,58,.45);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
@@ -274,6 +293,7 @@ ul.rlist{list-style:none;margin:0;padding:0;column-count:3;column-gap:clamp(8px,
   <p class="rsum" id="rsum"></p>
   <input class="search" id="rq" type="search" placeholder="ابحث عن اسم أو عدد أيام مثل 2/7…" aria-label="بحث في القائمة">
   <div class="rsort" role="group" aria-label="الترتيب">ترتيب حسب: <button type="button" data-s="days" class="on">عدد الأيام</button><button type="button" data-s="avg">⏱ متوسط الوقت</button></div>
+  <div class="drawb"><button type="button" id="wheelb">🎡 سحب بين من حضر كل الأيام</button></div>
   <p class="hits" id="rhits" aria-live="polite" hidden></p>
   <ul class="rlist" id="rlist"></ul>
   <p class="empty" id="rnone">لا يوجد اسم مطابق</p>
@@ -379,6 +399,9 @@ function openD(e){
   rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b><br><small>⏱ متوسط وقت التسجيل لكل اسم (الأيام بلا وقت لا تُحسب)</small>';
   re.style.display=ids.length?'none':'block';
   rdays=days;filt();
+  window.WFULL={ids:ids.filter(id=>cnt[id]===days),days,a,b};
+  const wb=document.getElementById('wheelb');const nf=window.WFULL.ids.length;
+  wb.textContent='🎡 سحب بين من حضر كل الأيام '+days+'/'+days+' ('+nf+')';wb.disabled=nf<2;
  }
  rf.onchange=rt.onchange=()=>run(+rf.value,+rt.value);
  const sb=document.querySelectorAll('.rsort button');
@@ -438,6 +461,46 @@ document.getElementById('q').addEventListener('input',e=>{
  const h=document.getElementById('hits');h.hidden=!q||!shown;h.innerHTML='عدد الأسماء: <b>'+shown+'</b>'+(k?' ('+(+k[1])+'/40)':'');
 });
 show(0);
+</script>
+<div class="wheelm" id="wheelm" role="dialog" aria-modal="true"><h4 id="wtitle"></h4><p class="sub" id="wsub"></p>
+<div class="wwrap"><span class="ptr"></span><canvas id="wcv"></canvas><span class="hub">🌙</span></div>
+<p class="wwin" id="wwin" aria-live="polite"></p>
+<div class="wbtns"><button type="button" id="wspin">🎡 ابدأ السحب</button><button type="button" id="wclose">إغلاق</button></div></div>
+
+<script>
+(()=>{const M=document.getElementById('wheelm'),cv=document.getElementById('wcv'),ctx=cv.getContext('2d');
+const spin=document.getElementById('wspin'),win=document.getElementById('wwin');
+const COLS=['#1f8a43','#0e2a63','#c58e1d','#2f6fbf','#146b34','#7a4f0c'];
+let names=[],rot=0,busy=false;
+const rnd=()=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296};
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;draw()}
+function draw(hl){const W=cv.width,R=W/2,n=names.length,s=2*Math.PI/n;ctx.clearRect(0,0,W,W);
+ for(let i=0;i<n;i++){const a0=rot+i*s;ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R-2,a0,a0+s);ctx.closePath();
+  ctx.fillStyle=i===hl?'#f2c84b':COLS[i%COLS.length]+(n%COLS.length===1&&i===n-1?'':'');ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,W/600);ctx.stroke();
+  const mid=a0+s/2,flip=Math.cos(mid)<0;ctx.save();ctx.translate(R,R);ctx.rotate(flip?mid+Math.PI:mid);
+  const fs=Math.max(9,Math.min(R*.075,R*s*.62));ctx.font='800 '+fs+'px Tajawal,sans-serif';
+  ctx.fillStyle=i===hl?'#1c1405':'#fff';ctx.textAlign=flip?'left':'right';ctx.textBaseline='middle';ctx.direction='rtl';
+  let t=names[i][1];const mw=R*.78;while(ctx.measureText(t).width>mw&&t.length>3)t=t.slice(0,-1);
+  ctx.fillText(t,flip?-(R-R*.06):R-R*.06,0);ctx.restore()}}
+function open(){const F=window.WFULL;if(!F||F.ids.length<2)return;
+ names=F.ids.map(id=>[id,NM[id]||id]);
+ for(let i=names.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[names[i],names[j]]=[names[j],names[i]]}
+ document.getElementById('wtitle').textContent='🎡 سحب بين من حضر كل الأيام ('+F.days+'/'+F.days+')';
+ document.getElementById('wsub').textContent=(F.a===F.b?'اليوم '+F.a:'من اليوم '+F.a+' إلى اليوم '+F.b)+' — عدد المشاركين في السحب: '+names.length;
+ win.textContent='';rot=-Math.PI/2;M.classList.add('open');spin.disabled=false;size()}
+function go(){if(busy)return;busy=true;spin.disabled=true;win.textContent='';
+ const n=names.length,s=2*Math.PI/n,idx=Math.floor(rnd()*n),j=(rnd()-.5)*.7;
+ let target=-Math.PI/2-(idx+.5+j)*s;const turns=6+Math.floor(rnd()*4);
+ while(target<rot+turns*2*Math.PI)target+=2*Math.PI;
+ const from=rot,dur=6500+rnd()*1500,t0=performance.now();
+ const ease=t=>1-Math.pow(1-t,4);
+ (function f(now){const t=Math.min(1,(now-t0)/dur);rot=from+(target-from)*ease(t);draw();
+  if(t<1)requestAnimationFrame(f);else{draw(idx);win.textContent='🎉 الفائز: '+names[idx][1]+' 🎉';busy=false;spin.disabled=false;spin.textContent='🎡 سحب مرة أخرى'}})(t0)}
+document.getElementById('wheelb').onclick=open;spin.onclick=go;
+document.getElementById('wclose').onclick=()=>{if(!busy){M.classList.remove('open');spin.textContent='🎡 ابدأ السحب'}};
+addEventListener('resize',()=>{if(M.classList.contains('open'))size()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)M.classList.remove('open')});})();
 </script>
 <div class="lbox" id="lbox" role="dialog" aria-modal="true"><img id="limg" alt=""><p id="lcap"></p>
 <div class="nav"><button type="button" id="lprev">‹</button><button type="button" id="lx">×</button><button type="button" id="lnext">›</button></div></div>
