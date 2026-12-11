@@ -510,6 +510,14 @@ ul.page{{column-count:3}}body.c2 ul.page{{column-count:2}}body.c5 ul.page{{colum
 .wbtns button{{font:inherit;font-weight:900;font-size:17px;padding:9px 22px;border-radius:999px;border:1px solid rgba(217,169,58,.6);cursor:pointer;background:rgba(255,255,255,.06);color:var(--ink)}}
 .wbtns #wspin{{background:linear-gradient(180deg,#8ee6a4,#1f8a43);color:#05230f;border:0}}
 .wbtns button[disabled]{{opacity:.45;cursor:default}}
+.party{{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}}
+.party i{{position:absolute;font-style:normal;line-height:1;will-change:transform}}
+.party .up{{bottom:-80px;animation:rise var(--d) cubic-bezier(.3,.6,.5,1) var(--w) forwards}}
+.party .down{{top:-80px;animation:fall var(--d) linear var(--w) forwards}}
+@keyframes rise{{0%{{transform:translate(0,0) rotate(0)}}50%{{transform:translate(var(--x),-55vh) rotate(var(--r))}}100%{{transform:translate(calc(var(--x) * -1),-120vh) rotate(0)}}}}
+@keyframes fall{{0%{{transform:translate(0,0) rotate(0);opacity:1}}100%{{transform:translate(var(--x),115vh) rotate(var(--r));opacity:.9}}}}
+.wwin.pop{{animation:pop .6s ease-out}}
+@keyframes pop{{0%{{transform:scale(.4);opacity:0}}70%{{transform:scale(1.15)}}100%{{transform:scale(1);opacity:1}}}}
 .wwin{{min-height:2.2em;text-align:center;font-weight:900;font-size:clamp(20px,5.5vw,34px);color:var(--gold2);-webkit-text-fill-color:var(--gold2)}}
 .galp .hint{{text-align:center;color:var(--mute);font-size:14px;margin:0 0 12px}}
 .gal{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}}
@@ -759,13 +767,36 @@ show(0);
 <div class="wheelm" id="wheelm" role="dialog" aria-modal="true"><h4 id="wtitle"></h4><p class="sub" id="wsub"></p>
 <div class="wwrap"><span class="ptr"></span><canvas id="wcv"></canvas><span class="hub">🌙</span></div>
 <p class="wwin" id="wwin" aria-live="polite"></p>
-<div class="wbtns"><button type="button" id="wspin">🎡 ابدأ السحب</button><button type="button" id="wclose">إغلاق</button></div></div>
+<div class="wbtns"><button type="button" id="wspin">🎡 ابدأ السحب</button><button type="button" id="wclose">إغلاق</button><button type="button" id="wmute" aria-label="الصوت">🔊</button></div></div>
 
 <script>
 (()=>{{const M=document.getElementById('wheelm'),cv=document.getElementById('wcv'),ctx=cv.getContext('2d');
 const spin=document.getElementById('wspin'),win=document.getElementById('wwin');
 const COLS=['#1f8a43','#0e2a63','#c58e1d','#2f6fbf','#146b34','#7a4f0c'];
-let names=[],rot=0,busy=false;
+let names=[],rot=0,busy=false,AC=null,mute=false;
+const ac=()=>{{if(!AC){{try{{AC=new (window.AudioContext||window.webkitAudioContext)()}}catch(e){{}}}}if(AC&&AC.state==='suspended')AC.resume();return AC}};
+function tick(v){{const a=ac();if(!a||mute)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+ o.type='triangle';o.frequency.value=700+v*700;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);
+ o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.06)}}
+function drum(dur){{const a=ac();if(!a||mute)return;const t=a.currentTime,n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(0.55+0.45*Math.sin(i/a.sampleRate*2*Math.PI*14));
+ const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=320;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+dur*.55);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(f);f.connect(g);g.connect(a.destination);src.start(t);src.stop(t+dur)}}
+function fanfare(){{const a=ac();if(!a||mute)return;const t=a.currentTime;
+ [[523.25,0,.15],[659.25,.14,.15],[783.99,.28,.15],[1046.5,.42,.9],[783.99,.42,.9],[659.25,.42,.9]].forEach(([f,st,len])=>{{
+  const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;const s0=t+st;
+  g.gain.setValueAtTime(0,s0);g.gain.linearRampToValueAtTime(.07,s0+.02);g.gain.exponentialRampToValueAtTime(.001,s0+len);
+  o.connect(g);g.connect(a.destination);o.start(s0);o.stop(s0+len+.05)}})}}
+function party(){{const P=document.createElement('div');P.className='party';document.body.appendChild(P);
+ const B=['🎈','🎈','🎈','🎉'],F=['🌸','🌺','🌷','🌼','💐','🌹','🌻'];
+ for(let k=0;k<70;k++){{const up=rnd()<.45,e=document.createElement('i');e.className=up?'up':'down';
+  e.textContent=up?B[Math.floor(rnd()*B.length)]:F[Math.floor(rnd()*F.length)];
+  e.style.left=(rnd()*96)+'vw';e.style.fontSize=(up?34:22)+rnd()*(up?36:26)+'px';
+  e.style.setProperty('--d',(up?4.5:3.5)+rnd()*3+'s');e.style.setProperty('--w',rnd()*2.2+'s');
+  e.style.setProperty('--x',(rnd()*160-80)+'px');e.style.setProperty('--r',(rnd()*120-60)+'deg');
+  if(up)e.style.filter='hue-rotate('+Math.floor(rnd()*360)+'deg)';P.appendChild(e)}}
+ setTimeout(()=>P.remove(),11000)}}
 const rnd=()=>{{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296}};
 function size(){{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;draw()}}
 function draw(hl){{const W=cv.width,R=W/2,n=names.length,s=2*Math.PI/n;ctx.clearRect(0,0,W,W);
@@ -783,15 +814,18 @@ function open(){{const F=window.WFULL;if(!F||F.ids.length<2)return;
  document.getElementById('wtitle').textContent='🎡 سحب بين من حضر كل الأيام ('+F.days+'/'+F.days+')';
  document.getElementById('wsub').textContent=(F.a===F.b?'اليوم '+F.a:'من اليوم '+F.a+' إلى اليوم '+F.b)+' — عدد المشاركين في السحب: '+names.length;
  win.textContent='';rot=-Math.PI/2;M.classList.add('open');spin.disabled=false;size()}}
-function go(){{if(busy)return;busy=true;spin.disabled=true;win.textContent='';
+function go(){{if(busy)return;busy=true;spin.disabled=true;win.textContent='';win.classList.remove('pop');ac();
  const n=names.length,s=2*Math.PI/n,idx=Math.floor(rnd()*n),j=(rnd()-.5)*.7;
  let target=-Math.PI/2-(idx+.5+j)*s;const turns=6+Math.floor(rnd()*4);
  while(target<rot+turns*2*Math.PI)target+=2*Math.PI;
  const from=rot,dur=6500+rnd()*1500,t0=performance.now();
- const ease=t=>1-Math.pow(1-t,4);
+ const ease=t=>1-Math.pow(1-t,4);drum(dur/1000);
+ const at=r=>Math.floor((((-Math.PI/2-r)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/s);let last=at(rot);
  (function f(now){{const t=Math.min(1,(now-t0)/dur);rot=from+(target-from)*ease(t);draw();
-  if(t<1)requestAnimationFrame(f);else{{draw(idx);win.textContent='🎉 الفائز: '+names[idx][1]+' 🎉';busy=false;spin.disabled=false;spin.textContent='🎡 سحب مرة أخرى'}}}})(t0)}}
+  const c=at(rot);if(c!==last){{last=c;tick(Math.pow(1-t,3))}}
+  if(t<1)requestAnimationFrame(f);else{{draw(idx);win.textContent='🎉 الفائز: '+names[idx][1]+' 🎉';win.classList.add('pop');fanfare();party();busy=false;spin.disabled=false;spin.textContent='🎡 سحب مرة أخرى'}}}})(t0)}}
 document.getElementById('wheelb').onclick=open;spin.onclick=go;
+const mb=document.getElementById('wmute');mb.onclick=()=>{{mute=!mute;mb.textContent=mute?'🔇':'🔊'}};
 document.getElementById('wclose').onclick=()=>{{if(!busy){{M.classList.remove('open');spin.textContent='🎡 ابدأ السحب'}}}};
 addEventListener('resize',()=>{{if(M.classList.contains('open'))size()}});
 document.addEventListener('keydown',e=>{{if(e.key==='Escape'&&!busy)M.classList.remove('open')}});}})();
