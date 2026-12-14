@@ -391,7 +391,7 @@ function openD(e){
   btns.forEach(x=>x.classList.toggle('on',+x.dataset.a===a&&Math.min(+x.dataset.b,lastK)===b));
   const cnt={},tsum={},tn={};let days=0;
   for(let k=a;k<=b;k++){const e=by[k];if(!e)continue;days++;for(const [id,tm] of e[2]){cnt[id]=(cnt[id]||0)+1;
-   const t=/^(\d{1,2}):(\d{2})$/.exec(tm||'');if(t){tsum[id]=(tsum[id]||0)+(+t[1])*60+(+t[2]);tn[id]=(tn[id]||0)+1}}}
+   const t=k>1&&/^(\d{1,2}):(\d{2})$/.exec(tm||'');if(t){tsum[id]=(tsum[id]||0)+(+t[1])*60+(+t[2]);tn[id]=(tn[id]||0)+1}}}
   const avg=id=>{const m=Math.round(tsum[id]/tn[id]);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   const am=id=>tn[id]?tsum[id]/tn[id]:1e9;
   const ids=Object.keys(cnt).sort(smode==='avg'?(x,y)=>am(x)-am(y)||cnt[y]-cnt[x]||x-y:(x,y)=>cnt[y]-cnt[x]||x-y);
@@ -406,7 +406,7 @@ function openD(e){
    li.onclick=open;li.onkeydown=ev=>{if(ev.key==='Enter')open()};
    rl.appendChild(li);
   }
-  rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b><br><small>⏱ متوسط وقت التسجيل لكل اسم (الأيام بلا وقت لا تُحسب)</small>';
+  rs.innerHTML=(a===b?'اليوم '+a:'من اليوم '+a+' إلى اليوم '+b)+' ('+days+' '+(days===1?'يوم':'أيام')+') — عدد الأسماء: <b>'+ids.length+'</b><br><small>⏱ متوسط وقت التسجيل لكل اسم (اليوم الأول والأيام بلا وقت لا تُحسب)</small>';
   re.style.display=ids.length?'none':'block';
   rdays=days;filt();
   window.WFULL={ids:ids.filter(id=>cnt[id]===days),days,a,b};
