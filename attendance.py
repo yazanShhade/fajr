@@ -853,10 +853,10 @@ function go(){{if(busy)return;busy=true;spin.disabled=true;win.textContent='';wi
  const at=r=>Math.floor((((-Math.PI/2-r)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/s);let last=at(rot);
  (function f(now){{const t=Math.min(1,(now-t0)/dur);rot=from+(target-from)*ease(t);draw();
   const c=at(rot);if(c!==last){{last=c;tick(Math.pow(1-t,3))}}
-  if(t<1)requestAnimationFrame(f);else{{draw(idx);win.textContent='🎉 الفائز: '+names[idx][1]+' 🎉';win.classList.add('pop');fanfare();party();busy=false;SESS.add(+names[idx][0]);spin.textContent='🎡 سحب مرة أخرى';sub()}}}})(t0)}}
+  if(t<1)requestAnimationFrame(f);else{{draw(idx);win.textContent='🎉 الفائز: '+names[idx][1]+' 🎉';win.classList.add('pop');fanfare();party();setTimeout(()=>{{if(AC&&!busy)AC.suspend()}},4000);busy=false;SESS.add(+names[idx][0]);spin.textContent='🎡 سحب مرة أخرى';sub()}}}})(t0)}}
 document.getElementById('wheelb').onclick=open;spin.onclick=go;
 const mb=document.getElementById('wmute');mb.onclick=()=>{{mute=!mute;mb.textContent=mute?'🔇':'🔊'}};
-document.getElementById('wclose').onclick=()=>{{if(!busy){{M.classList.remove('open');spin.textContent='🎡 ابدأ السحب'}}}};
+document.getElementById('wclose').onclick=()=>{{if(!busy){{M.classList.remove('open');if(AC)AC.suspend();spin.textContent='🎡 ابدأ السحب'}}}};
 addEventListener('resize',()=>{{if(M.classList.contains('open'))size()}});
 document.addEventListener('keydown',e=>{{if(e.key==='Escape'&&!busy)M.classList.remove('open')}});}})();
 </script>
