@@ -145,7 +145,8 @@ ALIASES = {
            "عبدالحي محمد مطران": "عبد الحي محمد مطران",
            "عاطف هيثم عاطف": "عاطف هيثم عثمان",
            "عبد الحي مطربان": "عبد الحي محمد مطران", "عباس علي صالح": "عباس علي علي الصالح",
-           "عمار احمد عتمان": "عمار أحمد عثمان", "عبد محمد عثمان": "عبد الرحمن محمد عثمان", "جود خطيب": "جود علاء خطيب"}      # sheet spelling -> known name
+           "عمار احمد عتمان": "عمار أحمد عثمان", "عبد محمد عثمان": "عبد الرحمن محمد عثمان", "جود خطيب": "جود علاء خطيب",
+           "عظي مخلص عمرو مخلص عمرو": "عدي مخلص عمرو"}      # sheet spelling -> known name
 # days removed by hand (wrong rows in the sheet), applied after MANUAL
 EXCLUDE = [("2026-11-28", "يحيى حسن حمدان")]
 # past wheel winners: still shown on the wheel (greyed with a trophy) but cannot be drawn again
