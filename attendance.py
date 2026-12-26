@@ -152,7 +152,7 @@ ALIASES = {
 # days removed by hand (wrong rows in the sheet), applied after MANUAL
 EXCLUDE = [("2026-11-28", "يحيى حسن حمدان")]
 # past wheel winners: still shown on the wheel (greyed with a trophy) but cannot be drawn again
-WINNERS = ["أحمد خالد خطيب", "رواد حسام خطيب", "ريان علاء سرحان"]
+WINNERS = ["أحمد خالد خطيب", "رواد حسام خطيب", "ريان علاء سرحان", "عمار أحمد عثمان", "مجد ريان مروات"]
 MANUAL = [("2026-11-30", "عبيدة خليلية"), ("2026-12-01", "خطاب خالد خطيب"),
           ("2026-11-29", "يحيى حسن حمدان"), ("2026-11-30", "يحيى حسن حمدان"),
           ("2026-11-29", "ورد حمزة خطيب"), ("2026-12-02", "ورد حمزة خطيب"),
