@@ -140,6 +140,7 @@ def cmd_remove(*ids):
 
 START = datetime.date(2026, 11, 28)        # day 1 of the challenge
 ALIASES = {
+    "تيم محلص عمرو مخلص عمرو": "تيم مخلص عمرو",
     "عدي محلص عمرو محلص عمرو": "عدي مخلص عمرو",
     "ورد حمزة": "ورد حمزة خطيب", "ورد فراس سرحان سرحان": "ورد فراس سرحان", "امير عمار عابد": "أمير عمار عابد",
     "جود تميم خليليه": "جود تميم خليلية",
@@ -286,6 +287,7 @@ def cmd_sync(src=None):
     last_day = min(START + datetime.timedelta(days=d["total"] - 1), today)
     match = matcher(d["members"])
     days, times, unknown, seen = {}, {}, {}, {}
+    ALIAS_KEYS = {norm(k) for k in ALIASES}
     for date, tm, name in sheet_rows(src):
         if not (START <= date <= last_day):
             continue
@@ -293,7 +295,8 @@ def cmd_sync(src=None):
         if i is None:
             unknown.setdefault(name, set()).add(date)
         else:
-            seen.setdefault(i, []).append(name)
+            if norm(name) not in ALIAS_KEYS:         # aliased typos must not rename the member
+                seen.setdefault(i, []).append(name)
             days.setdefault(date, set()).add(i)
             tt = times.setdefault(date, {})
             if tm and (str(i) not in tt or tm < tt[str(i)]):
